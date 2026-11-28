@@ -49,16 +49,51 @@ public class CartController : ControllerBase
 
     [HttpPost("checkout")]
     public async Task<ActionResult<OrderDto>>
-    Checkout()
+ Checkout(
+     CheckoutDto dto)
     {
         var userId = long.Parse(
             User.FindFirstValue(
                 ClaimTypes.NameIdentifier)!);
 
         var order =
-            await _cartService.CheckoutAsync(
-                userId);
+            await _cartService
+                .CheckoutAsync(
+                    userId,
+                    dto.AddressId);
 
         return Ok(order);
     }
+
+    [HttpPut("update")]
+    public async Task<IActionResult> Update(
+      UpdateCartItemDto dto)
+    {
+        var userId = long.Parse(
+            User.FindFirstValue(
+                ClaimTypes.NameIdentifier)!);
+
+        await _cartService.UpdateCartItemAsync(
+            userId,
+            (int)dto.ProductId,
+            dto.Quantity);
+
+        return NoContent();
+    }
+
+    [HttpDelete("remove/{productId}")]
+    public async Task<IActionResult> Remove(
+        int productId)
+    {
+        var userId = long.Parse(
+            User.FindFirstValue(
+                ClaimTypes.NameIdentifier)!);
+
+        await _cartService.RemoveCartItemAsync(
+            (int)userId,
+            productId);
+
+        return NoContent();
+    }
+
 }

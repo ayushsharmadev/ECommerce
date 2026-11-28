@@ -5,8 +5,6 @@ using ECommerce.Domain.Entities;
 using ECommerce.Domain.Enums;
 using ECommerce.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using ECommerce.Application.DTOs.Orders;
-using ECommerce.Domain.Enums;
 
 namespace ECommerce.Infrastructure.Services;
 
@@ -24,7 +22,9 @@ public class CartService : ICartService
         AddCartItemDto dto)
     {
         var cart = await _context.Carts
-            .Include(x => x.CartItems)
+          .Include(x => x.CartItems)
+    .ThenInclude(x => x.Product)
+        .ThenInclude(x => x.ProductImages)
             .FirstOrDefaultAsync(x => x.UserId == userId);
 
         if (cart == null)
@@ -64,8 +64,9 @@ public class CartService : ICartService
     public async Task<CartDto> GetCartAsync(long userId)
     {
         var cart = await _context.Carts
-            .Include(x => x.CartItems)
-            .ThenInclude(x => x.Product)
+          .Include(x => x.CartItems)
+    .ThenInclude(x => x.Product)
+        .ThenInclude(x => x.ProductImages)
             .FirstOrDefaultAsync(x => x.UserId == userId);
 
         if (cart == null)
@@ -77,21 +78,30 @@ public class CartService : ICartService
         {
             Id = cart.Id,
             Items = cart.CartItems
-                .Select(x => new CartItemDto
-                {
-                    ProductId = x.ProductId,
-                    ProductName = x.Product.Name,
-                    Price = x.Product.Price,
-                    Quantity = x.Quantity
-                })
-                .ToList(),
+.Select(x => new CartItemDto
+{
+    ProductId = x.ProductId,
+
+    ProductName = x.Product.Name,
+
+    UnitPrice = x.Product.Price,
+
+    Quantity = x.Quantity,
+
+    ImageUrl = x.Product.ProductImages
+        .OrderBy(p => p.DisplayOrder)
+        .Select(p => p.ImageUrl)
+        .FirstOrDefault()
+})
+.ToList()
+               ,
 
             TotalAmount = cart.CartItems
                 .Sum(x => x.Product.Price * x.Quantity)
         };
     }
 
-    public async Task<OrderDto> CheckoutAsync(long userId)
+    public async Task<OrderDto> CheckoutAsync(long userId, long addressId)
     {
         using var transaction =
             await _context.Database.BeginTransactionAsync();
@@ -99,8 +109,9 @@ public class CartService : ICartService
         try
         {
             var cart = await _context.Carts
-                .Include(x => x.CartItems)
-                .ThenInclude(x => x.Product)
+              .Include(x => x.CartItems)
+    .ThenInclude(x => x.Product)
+        .ThenInclude(x => x.ProductImages)
                 .FirstOrDefaultAsync(x =>
                     x.UserId == userId);
 
@@ -132,14 +143,33 @@ public class CartService : ICartService
                 }
             }
 
+            var address =
+    await _context.UserAddresses
+        .FirstOrDefaultAsync(x =>
+            x.Id == addressId &&
+            x.UserId == userId);
+
+            if (address == null)
+            {
+                throw new Exception(
+                    "Invalid delivery address.");
+            }
+
             var order = new Order
             {
                 UserId = userId,
-                TotalAmount = totalAmount,
-                Status = OrderStatus.Pending.ToString(),
-                CreatedAtUtc = DateTime.UtcNow
-            };
 
+                ShippingAddressId =
+          addressId,
+
+                TotalAmount = totalAmount,
+
+                Status =
+          OrderStatus.Pending.ToString(),
+
+                CreatedAtUtc =
+          DateTime.UtcNow
+            };
             _context.Orders.Add(order);
 
             await _context.SaveChangesAsync();
@@ -183,5 +213,40 @@ public class CartService : ICartService
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    public async Task UpdateCartItemAsync(
+    long userId,
+    int productId,
+    int quantity)
+    {
+        var cartItem = await _context.CartItems
+            .FirstOrDefaultAsync(x =>
+                x.Cart.UserId == userId &&
+                x.ProductId == productId);
+
+        if (cartItem == null)
+            throw new Exception("Cart item not found.");
+
+        cartItem.Quantity = quantity;
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task RemoveCartItemAsync(
+    long userId,
+    int productId)
+    {
+        var cartItem = await _context.CartItems
+            .FirstOrDefaultAsync(x =>
+                x.Cart.UserId == userId &&
+                x.ProductId == productId);
+
+        if (cartItem == null)
+            return;
+
+        _context.CartItems.Remove(cartItem);
+
+        await _context.SaveChangesAsync();
     }
 }

@@ -1,0 +1,53 @@
+﻿@model IEnumerable<ECommerce.Web.ViewModels.Category.CategoryViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("Categories");
+}
+
+<section class="categories-hero">
+    <div class="container">
+        <h1>@(await L.T("BrowseCategories"))</h1>
+        <p>
+            @(await L.T("BrowseCategoriesSubtitle"))
+        </p>
+    </div>
+</section>
+
+<section class="categories-section">
+    <div class="container">
+
+        <div class="row g-4">
+            @foreach (var category in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="category-card">
+
+                        <div class="category-icon">
+                            <i class="bi bi-grid-fill"></i>
+                        </div>
+
+                        <h3>@category.Name</h3>
+
+                        <p>
+                            @category.Description
+                        </p>
+
+                        <a asp-controller="Products"
+                           asp-action="Index"
+                           asp-route-categoryId="@category.Id"
+                           class="btn btn-primary">
+                            @(await L.T("ViewProducts"))
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+</section>

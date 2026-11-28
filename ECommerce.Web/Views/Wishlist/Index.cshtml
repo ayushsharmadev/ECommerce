@@ -1,0 +1,63 @@
+﻿@model List<ECommerce.Web.ViewModels.Wishlist.WishlistItemViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("MyWishlist");
+}
+
+<section class="wishlist-page">
+
+    <div class="container">
+
+        <h1 class="mb-5">
+            @(await L.T("MyWishlist"))
+        </h1>
+
+        <div class="row g-4">
+
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-3">
+
+                    <div class="product-card">
+
+                        <img src="@item.ImageUrl"
+                             alt="@item.ProductName"
+                             class="product-image" />
+
+                        <div class="product-content">
+
+                            <h5>
+                                @item.ProductName
+                            </h5>
+
+                            <h4>
+                                ₹@item.Price
+                            </h4>
+
+                            <form asp-action="Remove"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="productId"
+                                       value="@item.ProductId" />
+
+                                <button type="submit" class="btn btn-danger">
+                                    @(await L.T("Remove"))
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>

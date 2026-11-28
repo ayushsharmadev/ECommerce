@@ -1,50 +1,251 @@
-﻿<!DOCTYPE html>
+﻿@inject ECommerce.Web.Services.LocalizationService L
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ECommerce.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ECommerce.Web.styles.css" asp-append-version="true" />
+    <meta name="theme-color"
+          content="#111827">
+
+    <title>@ViewData["Title"] - ECommerce</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <link rel="stylesheet"
+          href="~/css/site.css" />
+
+    <link rel="stylesheet"
+          href="~/css/layout.css" />
+
+    <link rel="stylesheet"
+          href="~/css/home.css" />
+
+    <link rel="stylesheet"
+          href="~/css/products.css" />
+
+    <link rel="stylesheet"
+          href="~/css/categories.css" />
+
+    <link rel="stylesheet"
+          href="~/css/cart.css" />
+
+    <link rel="stylesheet"
+          href="~/css/orders.css" />
+
+    <link rel="stylesheet"
+          href="~/css/account.css" />
+
+    <link rel="stylesheet"
+          href="~/css/checkout.css" />
+
+    <link rel="stylesheet"
+          href="~/css/profile.css" />
+
+    <link rel="stylesheet"
+          href="~/css/address.css" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ECommerce.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
-            &copy; 2026 - ECommerce.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+            <a class="navbar-brand fw-bold"
+               asp-controller="Home"
+               asp-action="Index">
+
+                ECommerce
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbar">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse"
+                 id="navbar">
+
+                <ul class="navbar-nav ms-auto align-items-center">
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           asp-controller="Home"
+                           asp-action="Index">
+                          @(await L.T("Home"))
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           asp-controller="Products"
+                           asp-action="Index">
+                          @(await L.T("Products"))
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           asp-controller="Categories"
+                           asp-action="Index">
+                         @(await L.T("Categories"))
+                        </a>
+                    </li>
+
+                   @await Component.InvokeAsync("LanguageSelector")
+
+                    @await Component.InvokeAsync(
+                        "CartSummary")
+
+                    @if (!User.Identity!.IsAuthenticated)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Account"
+                               asp-action="Login">
+                              @(await L.T("Login"))
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-2">
+                            <a class="btn btn-primary"
+                               asp-controller="Account"
+                               asp-action="Register">
+                            @(await L.T("Register"))
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a asp-controller="Account"
+                               asp-action="Profile"
+                               class="nav-link">
+                             @(await L.T("Profile"))
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                @(User.Identity.Name?.Split('@')[0])
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Account"
+                                       asp-action="Profile">
+                                        <i class="bi bi-person"></i>
+                                @(await L.T("MyProfile"))
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Orders"
+                                       asp-action="Index">
+                                        <i class="bi bi-bag"></i>
+                                     @(await L.T("MyOrders"))
+                                    </a>
+                                </li>
+                                <li>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-controller="Account"
+                                           asp-action="Addresses">
+
+                                       @(await L.T("MyAddresses"))
+
+                                        </a>
+
+                                    </li>
+                                    <hr class="dropdown-divider" />
+                                </li>
+
+                                <li>
+
+                                    <a class="dropdown-item"
+                                       asp-controller="Wishlist"
+                                       asp-action="Index">
+
+                                        ❤@(await L.T("MyWishlist"))
+
+                                    </a>
+
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-danger"
+                                       asp-controller="Account"
+                                       asp-action="Logout">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                       @(await L.T("Logout"))
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+
+                </ul>
+
+            </div>
+
         </div>
+    </nav>
+
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="footer-modern">
+
+        <div class="container">
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <h4>ECommerce</h4>
+
+                    <p>
+                        Modern shopping experience
+                        built with ASP.NET Core.
+                    </p>
+
+                </div>
+
+                <div class="col-md-6 text-md-end">
+
+                    <p>
+                        © 2026 All Rights Reserved
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false)
+
 </body>
 </html>

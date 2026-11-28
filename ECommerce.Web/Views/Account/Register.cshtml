@@ -1,0 +1,141 @@
+﻿@model ECommerce.Web.ViewModels.Account.RegisterViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("Register");
+}
+
+<div class="auth-wrapper">
+
+    <div class="auth-container">
+
+        <div class="auth-brand-section">
+
+            <h1>ECommerce</h1>
+
+            <p>
+                @(await L.T("StartJourneyPlatform"))
+            </p>
+
+            <div class="auth-features">
+
+                <div>
+                    ✅ @(await L.T("SecureAuthentication"))
+                </div>
+
+                <div>
+                    ❤️ @(await L.T("WishlistSupport"))
+                </div>
+
+                <div>
+                    📦 @(await L.T("MultipleDeliveryAddresses"))
+                </div>
+
+                <div>
+                    🚚 @(await L.T("FastCheckoutExperience"))
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="auth-form-section">
+
+            <h2>
+                @(await L.T("CreateAccount"))
+            </h2>
+
+            <p class="auth-subtitle">
+                @(await L.T("JoinPremiumShoppingExperience"))
+            </p>
+
+            <form asp-action="Register" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="FirstName">@(await L.T("FirstName"))</label>
+
+                        <input asp-for="FirstName"
+                               class="form-control auth-input" />
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="LastName">@(await L.T("LastName"))</label>
+
+                        <input asp-for="LastName"
+                               class="form-control auth-input" />
+
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Email">@(await L.T("Email"))</label>
+
+                    <input asp-for="Email"
+                           class="form-control auth-input"
+                           placeholder="@(await L.T("EnterYourEmail"))" />
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Password">@(await L.T("Password"))</label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="@(await L.T("EnterYourPassword"))" />
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="ConfirmPassword">@(await L.T("ConfirmPassword"))</label>
+
+                    <input asp-for="ConfirmPassword"
+                           type="password"
+                           class="form-control auth-input" />
+
+                </div>
+
+                <button type="submit"
+                        class="btn auth-btn w-100">
+
+                    @(await L.T("CreateAccount"))
+
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+
+                @(await L.T("AlreadyHaveAnAccount"))
+
+                <a asp-action="Login">
+
+                    @(await L.T("Login"))
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

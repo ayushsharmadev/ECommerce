@@ -1,0 +1,123 @@
+﻿@model List<ECommerce.Web.ViewModels.Address.UserAddressViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("MyAddresses");
+}
+
+<section class="address-page">
+
+    <div class="container">
+
+        <div class="address-header">
+
+            <h1>@(await L.T("MyAddresses"))</h1>
+
+            <p>
+                @(await L.T("ManageAddressesSubtitle"))
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            @foreach (var address in Model)
+            {
+                <div class="col-lg-4">
+
+                    <div class="address-card">
+
+                        @if (address.IsDefault)
+                        {
+                            <span class="default-badge">
+                                @(await L.T("Default"))
+                            </span>
+                        }
+
+                        <div class="address-type">
+                            @(await L.T(address.AddressType))
+                        </div>
+
+                        <h5>
+                            @address.FullName
+                        </h5>
+
+                        <p>
+                            @address.PhoneNumber
+                        </p>
+
+                        <p>
+                            @address.AddressLine1
+                            <br />
+                            @address.AddressLine2
+                            <br />
+                            @address.City,
+                            @address.State
+                            <br />
+                            @address.PostalCode
+                        </p>
+
+                        <div class="address-actions">
+
+                            <form asp-action="SetDefaultAddress"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@address.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-outline-primary">
+                                    @(await L.T("MakeDefault"))
+                                </button>
+
+                            </form>
+
+                            <form asp-action="DeleteAddress"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@address.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger">
+                                    @(await L.T("Delete"))
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+            <div class="col-lg-4">
+
+                <a asp-action="AddAddress"
+                   class="add-address-card">
+
+                    <div>
+
+                        <div class="address-plus">
+                            +
+                        </div>
+
+                        <h4>
+                            @(await L.T("AddNewAddress"))
+                        </h4>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

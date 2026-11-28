@@ -1,0 +1,22 @@
+﻿@model int
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+<a asp-controller="Cart"
+   asp-action="Index"
+   class="nav-link cart-badge-link">
+
+    <i class="bi bi-cart"></i>
+
+    @(await L.T("Cart"))
+
+    @if (Model > 0)
+    {
+        <span class="cart-badge">
+
+            @Model
+
+        </span>
+    }
+
+</a>

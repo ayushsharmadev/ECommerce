@@ -3,11 +3,7 @@ using ECommerce.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using ECommerce.Application.Interfaces;
-using ECommerce.Infrastructure.Services;
 
 namespace ECommerce.Infrastructure.Extensions;
 
@@ -28,6 +24,12 @@ public static class DependencyInjection
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IEmailService, EmailService>();
+        services.AddScoped<IUserAddressService, UserAddressService>();
+        services.AddScoped<IWishlistService, WishlistService>();
+        services.AddScoped<ITranslationService, TranslationService>();
+        services.AddScoped<ILanguageKeyService, LanguageKeyService>();
+        services.AddScoped<ILanguageService, LanguageService>();
         services.AddStackExchangeRedisCache(options =>
         {
             options.Configuration =

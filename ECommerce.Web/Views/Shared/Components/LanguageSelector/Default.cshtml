@@ -1,0 +1,33 @@
+﻿@model List<ECommerce.Web.ViewModels.Localization.LanguageViewModel>
+
+<li class="nav-item dropdown">
+
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       data-bs-toggle="dropdown">
+
+        🌍
+
+    </a>
+
+    <ul class="dropdown-menu">
+
+        @foreach (var language in Model.Where(x => x.IsActive))
+        {
+            <li>
+
+                <a class="dropdown-item"
+                   asp-controller="Localization"
+                   asp-action="SetLanguage"
+                   asp-route-culture="@language.CultureCode">
+
+                    @language.Name
+
+                </a>
+
+            </li>
+        }
+
+    </ul>
+
+</li>

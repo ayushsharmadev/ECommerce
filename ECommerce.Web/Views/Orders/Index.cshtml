@@ -1,0 +1,97 @@
+﻿@model IEnumerable<ECommerce.Web.ViewModels.Order.OrderViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("MyOrders");
+}
+
+<section class="container py-5">
+
+    <div class="mb-5">
+        <h1 class="fw-bold">@(await L.T("MyOrders"))</h1>
+        <p class="text-muted">
+            @(await L.T("TrackReviewPurchases"))
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center p-5 bg-white rounded-4 shadow-sm">
+
+            <h3>@(await L.T("NoOrdersFound"))</h3>
+
+            <p class="text-muted">
+                @(await L.T("NoOrdersYetMessage"))
+            </p>
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="btn btn-primary">
+                @(await L.T("StartShopping"))
+            </a>
+
+        </div>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            <div class="modern-order-card">
+
+                <div class="order-image">
+
+                    <img src="@(string.IsNullOrWhiteSpace(order.ImageUrl)
+                         ? "/images/no-image.png"
+                         : order.ImageUrl)" />
+
+                </div>
+
+                <div class="order-details">
+
+                    <h4>
+                        @order.ProductName
+                    </h4>
+
+                    <p>
+                        @order.ItemCount @(await L.T("Items"))
+                    </p>
+
+                    <small>
+                        @(await L.T("OrderedOn"))
+                        @order.OrderDate.ToString("dd MMM yyyy")
+                    </small>
+
+                </div>
+
+                <div class="order-status">
+
+                    <span class="order-status-badge">
+                        @(await L.T(order.Status))
+                    </span>
+
+                </div>
+
+                <div class="order-price">
+
+                    ₹@order.TotalAmount.ToString("N2")
+
+                </div>
+
+                <div>
+
+                    <a asp-action="Details"
+                       asp-route-id="@order.Id"
+                       class="btn btn-primary">
+
+                        @(await L.T("ViewDetails"))
+
+                    </a>
+
+                </div>
+
+            </div>
+        }
+    }
+
+</section>

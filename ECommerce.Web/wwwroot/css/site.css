@@ -1,26 +1,10 @@
-.hero-section {
-    padding: 100px 0;
-    min-height: 80vh;
-    display: flex;
-    align-items: center;
+/* GLOBAL STYLES */
+
+body {
+    background: #f5f7fb;
+    font-family: 'Segoe UI', sans-serif;
 }
 
-    .hero-section h1 {
-        color: #111827;
-    }
-
-.btn-primary {
-    background: #2563eb;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 12px;
-    font-weight: 600;
-}
-
-    .btn-primary:hover {
-        background: #1d4ed8;
-    }
-
-img {
-    max-width: 100%;
+* {
+    scroll-behavior: smooth;
 }

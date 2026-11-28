@@ -18,4 +18,8 @@ public class Order : BaseEntity
 
     public ICollection<OrderItem> OrderItems { get; set; }
         = new List<OrderItem>();
+
+    public long? ShippingAddressId { get; set; }
+
+    public UserAddress? ShippingAddress { get; set; }
 }

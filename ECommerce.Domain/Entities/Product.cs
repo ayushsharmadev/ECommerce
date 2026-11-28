@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-using ECommerce.Domain.Common;
+﻿using ECommerce.Domain.Common;
 
 namespace ECommerce.Domain.Entities;
 
@@ -21,4 +17,29 @@ public class Product : BaseEntity
     public bool IsActive { get; set; } = true;
 
     public Category Category { get; set; } = null!;
+
+    public Inventory? Inventory { get; set; }
+
+    public ICollection<ProductImage> ProductImages
+    {
+        get;
+        set;
+    } = new List<ProductImage>();
+
+    public bool IsFeatured { get; set; }
+
+    public string SKU { get; set; } = string.Empty;
+
+
+    public decimal DiscountPercentage { get; set; }
+
+    public ICollection<WishlistItem>
+    WishlistItems
+    {
+        get;
+        set;
+    }
+=
+new List<WishlistItem>();
+
 }

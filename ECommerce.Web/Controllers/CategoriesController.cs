@@ -1,12 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ECommerce.Web.Services;
+using Microsoft.AspNetCore.Mvc;
 
-namespace ECommerce.Web.Controllers
+namespace ECommerce.Web.Controllers;
+
+public class CategoriesController : Controller
 {
-    public class CategoriesController : Controller
+    private readonly ApiService _apiService;
+
+    public CategoriesController(ApiService apiService)
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        _apiService = apiService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var categories =
+            await _apiService.GetCategoriesAsync();
+
+        return View(categories);
     }
 }

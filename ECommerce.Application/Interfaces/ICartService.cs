@@ -11,5 +11,17 @@ public interface ICartService
         long userId,
         AddCartItemDto dto);
 
-    Task<OrderDto> CheckoutAsync(long userId);
+    Task<OrderDto> CheckoutAsync(
+     long userId,
+     long addressId);
+
+
+    Task UpdateCartItemAsync(
+    long userId,
+    int productId,
+    int quantity);
+
+    Task RemoveCartItemAsync(
+    long userId,
+    int productId);
 }

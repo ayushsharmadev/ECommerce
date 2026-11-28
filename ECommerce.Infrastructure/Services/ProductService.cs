@@ -52,8 +52,16 @@ public class ProductService : IProductService
         query = request.SortBy?.ToLower() switch
         {
             "name" => query.OrderBy(x => x.Name),
-            "price" => query.OrderBy(x => x.Price),
-            _ => query.OrderBy(x => x.Id)
+
+            "priceasc" => query.OrderBy(x => x.Price),
+
+            "pricedesc" => query.OrderByDescending(x => x.Price),
+
+            "newest" => query.OrderByDescending(x => x.CreatedAtUtc),
+
+            "featured" => query.OrderByDescending(x => x.IsFeatured),
+
+            _ => query.OrderByDescending(x => x.Id)
         };
 
         var totalCount = await query.CountAsync();
@@ -62,13 +70,35 @@ public class ProductService : IProductService
             .Skip((request.PageNumber - 1)
                   * request.PageSize)
             .Take(request.PageSize)
-            .Select(x => new ProductDto
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Slug = x.Slug,
-                Price = x.Price
-            })
+           .Select(x => new ProductDto
+           {
+               Id = x.Id,
+
+               Name = x.Name,
+
+               Slug = x.Slug,
+
+               Description = x.Description,
+
+               Price = x.Price,
+
+               CategoryName = x.Category.Name,
+
+               StockQuantity =
+        x.Inventory != null
+            ? x.Inventory.QuantityAvailable
+            : 0,
+
+               PrimaryImageUrl =
+        x.ProductImages
+            .OrderBy(p => p.DisplayOrder)
+            .Select(p => p.ImageUrl)
+            .FirstOrDefault(),
+
+            IsFeatured = x.IsFeatured,
+
+            DiscountPercentage = x.DiscountPercentage,
+           })
             .ToListAsync();
 
         return new PagedResultDto<ProductDto>
@@ -90,7 +120,9 @@ public class ProductService : IProductService
             Description = dto.Description,
             Price = dto.Price,
             IsActive = true,
-            CreatedAtUtc = DateTime.UtcNow
+            IsFeatured = dto.IsFeatured,
+            CreatedAtUtc = DateTime.UtcNow,
+            DiscountPercentage = dto.DiscountPercentage,
         };
 
         _context.Products.Add(product);
@@ -102,20 +134,63 @@ public class ProductService : IProductService
             Id = product.Id,
             Name = product.Name,
             Slug = product.Slug,
-            Price = product.Price
+            Description = product.Description,
+            Price = product.Price,
+            IsFeatured = product.IsFeatured,
         };
+
     }
 
     public async Task<ProductDto?> GetByIdAsync(long id)
     {
         return await _context.Products
-             .Select(p => new ProductDto
-             {
-                 Id = p.Id,
-                 Name = p.Name,
-                 Slug = p.Slug,
-                 Price = p.Price
-             })
+
+            .Include(x => x.Category)
+            .Include(x => x.Inventory)
+            .Include(x => x.ProductImages)
+
+            .Where(x => x.Id == id)
+
+         .Select(p => new ProductDto
+         {
+             Id = p.Id,
+
+             Name = p.Name,
+
+             Slug = p.Slug,
+
+             Description = p.Description,
+
+             Price = p.Price,
+
+             CategoryName = p.Category.Name,
+
+             StockQuantity =
+        p.Inventory != null
+            ? p.Inventory.QuantityAvailable
+            : 0,
+
+             PrimaryImageUrl =
+        p.ProductImages
+            .OrderBy(x => x.DisplayOrder)
+            .Select(x => x.ImageUrl)
+            .FirstOrDefault(),
+
+             Images =
+        p.ProductImages
+            .OrderBy(x => x.DisplayOrder)
+            .Select(x => new ProductImageDto
+            {
+                Id = x.Id,
+                ImageUrl = x.ImageUrl,
+                DisplayOrder = x.DisplayOrder
+            })
+            .ToList(),
+
+             IsFeatured = p.IsFeatured,
+
+             DiscountPercentage = p.DiscountPercentage,
+         })
             .FirstOrDefaultAsync();
     }
     public async Task<ProductDto?> UpdateAsync(
@@ -135,16 +210,21 @@ public class ProductService : IProductService
         product.Description = dto.Description;
         product.Price = dto.Price;
         product.UpdatedAtUtc = DateTime.UtcNow;
+        product.IsFeatured = dto.IsFeatured;
+        product.DiscountPercentage = dto.DiscountPercentage;
 
         await _context.SaveChangesAsync();
 
         return new ProductDto
         {
-            Id = product.Id,
+            Id = product.Id,    
             Name = product.Name,
             Slug = product.Slug,
-            Price = product.Price
+            Description = product.Description,
+            Price = product.Price,
+            IsFeatured = product.IsFeatured,
         };
+
     }
 
     public async Task<bool> DeleteAsync(long id)

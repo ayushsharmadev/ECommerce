@@ -1,41 +1,324 @@
-﻿<section class="hero-section">
+﻿@model ECommerce.Web.ViewModels.Home.HomeViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("Home");
+}
+
+<section class="hero-section">
+
+    <div class="hero-blur hero-blur-1"></div>
+    <div class="hero-blur hero-blur-2"></div>
+
     <div class="container">
 
-        <div class="row align-items-center">
+        <div class="row align-items-center min-vh-100">
 
             <div class="col-lg-6">
 
-                <h1 class="display-3 fw-bold">
-                    Shop Smarter,
-                    Live Better
+                <span class="hero-badge">
+                    🚀 @(await L.T("NextGenShoppingExperience"))
+                </span>
+
+                <h1 class="hero-title">
+                    @(await L.T("ExperienceFutureShopping"))
                 </h1>
 
-                <p class="lead text-muted mt-4">
-
-                    Discover premium products with
-                    modern shopping experiences built
-                    using ASP.NET Core MVC.
-
+                <p class="hero-description">
+                    @(await L.T("HeroDescription"))
                 </p>
 
-                <a href="#"
-                   class="btn btn-primary btn-lg mt-3">
+                <div class="hero-actions">
 
-                    Explore Products
+                    <a asp-controller="Products"
+                       asp-action="Index"
+                       class="btn btn-primary hero-btn">
 
-                </a>
+                        @(await L.T("ExploreProducts"))
+
+                    </a>
+
+                    <a asp-controller="Categories"
+                       asp-action="Index"
+                       class="btn btn-outline-light hero-btn">
+
+                        @(await L.T("BrowseCategories"))
+
+                    </a>
+
+                </div>
+
+                <div class="hero-floating-stats">
+
+                    <div class="stat-card">
+
+                        <h3>10K+</h3>
+
+                        <span>@(await L.T("Customers"))</span>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <h3>500+</h3>
+
+                        <span>@(await L.T("Products"))</span>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <h3>99%</h3>
+
+                        <span>@(await L.T("Satisfaction"))</span>
+
+                    </div>
+
+                </div>
 
             </div>
 
-            <div class="col-lg-6 text-center">
+            <div class="col-lg-6">
 
-                <img src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?w=800"
-                     class="img-fluid rounded-4 shadow-lg"
-                     alt="Shopping" />
+                <div class="hero-image-wrapper">
+
+                    <img src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?w=1200"
+                         class="hero-image"
+                         alt="Shopping" />
+
+                </div>
 
             </div>
 
         </div>
 
     </div>
+
 </section>
+
+<section class="featured-products">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-badge">
+                🔥 @(await L.T("TrendingProducts"))
+            </span>
+
+            <h2 class="gradient-heading">
+                @(await L.T("FeaturedProducts"))
+            </h2>
+
+            <p>
+                @(await L.T("FeaturedProductsSubtitle"))
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="col-lg-4">
+
+                    <partial name="_ProductCard"
+                             model="product" />
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="featured-categories">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-badge">
+                ⚡ @(await L.T("ExploreCategories"))
+            </span>
+
+            <h2>
+                @(await L.T("ShopByCategories"))
+            </h2>
+
+            <p>
+                @(await L.T("ShopByCategoriesSubtitle"))
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            @foreach (var category in Model.FeaturedCategories)
+            {
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="category-card">
+
+                        <div class="category-icon">
+
+                            <i class="bi bi-grid-fill"></i>
+
+                        </div>
+
+                        <h3>
+                            @category.Name
+                        </h3>
+
+                        <p class="mb-3">
+                            @category.Description
+                        </p>
+
+                        <a asp-controller="Products"
+                           asp-action="Index"
+                           asp-route-categoryId="@category.Id"
+                           class="btn btn-primary">
+
+                            @(await L.T("ExploreNow"))
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="trust-section">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-badge">
+                💎 @(await L.T("WhyChooseUs"))
+            </span>
+
+            <h2>
+                @(await L.T("BuiltForModernShoppers"))
+            </h2>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="trust-card">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <h4>
+                        @(await L.T("SecureCheckout"))
+                    </h4>
+
+                    <p>
+                        @(await L.T("EnterprisePaymentProtection"))
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="trust-card">
+
+                    <i class="bi bi-truck"></i>
+
+                    <h4>
+                        @(await L.T("FastDelivery"))
+                    </h4>
+
+                    <p>
+                        @(await L.T("LightningFastShipping"))
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="trust-card">
+
+                    <i class="bi bi-arrow-repeat"></i>
+
+                    <h4>
+                        @(await L.T("EasyReturns"))
+                    </h4>
+
+                    <p>
+                        @(await L.T("SimpleReturnRefund"))
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="trust-card">
+
+                    <i class="bi bi-people"></i>
+
+                    <h4>
+                        @(await L.T("TrustedCustomers"))
+                    </h4>
+
+                    <p>
+                        @(await L.T("ThousandsHappyCustomers"))
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="cta-section">
+
+    <div class="container">
+
+        <div class="cta-card">
+
+            <h2>
+                @(await L.T("ReadyToExplore"))
+            </h2>
+
+            <p>
+                @(await L.T("JoinThousandsShopping"))
+            </p>
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="btn btn-light btn-lg">
+
+                @(await L.T("StartShopping"))
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<partial name="_StatsSection" />

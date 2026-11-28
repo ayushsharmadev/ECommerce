@@ -4,7 +4,8 @@ using System.Text;
 
 namespace ECommerce.Application.DTOs.Orders
 {
-    internal class CheckoutDto
+    public class CheckoutDto
     {
+        public long AddressId { get; set; }
     }
 }

@@ -1,0 +1,119 @@
+﻿@model ECommerce.Web.ViewModels.Account.LoginViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-wrapper">
+
+    <div class="auth-container">
+
+        <div class="auth-brand-section">
+
+            <h1>ECommerce</h1>
+
+            <p>
+                @(await L.T("PremiumShoppingExperience"))
+            </p>
+
+            <div class="auth-features">
+
+                <div>
+                    ✅ @(await L.T("SecureAuthentication"))
+                </div>
+
+                <div>
+                    ❤️ @(await L.T("WishlistSupport"))
+                </div>
+
+                <div>
+                    📦 @(await L.T("MultipleDeliveryAddresses"))
+                </div>
+
+                <div>
+                    🚚 @(await L.T("FastCheckoutExperience"))
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="auth-form-section">
+
+            <h2>
+                @(await L.T("WelcomeBack"))
+            </h2>
+
+            <p class="auth-subtitle">
+                @(await L.T("SignInContinueShopping"))
+            </p>
+
+            <form asp-action="Login" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Email"></label>
+
+                    <input asp-for="Email"
+                           class="form-control auth-input"
+                           placeholder="@(await L.T("EnterYourEmail"))" />
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Password"></label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="@(await L.T("EnterYourPassword"))" />
+
+                </div>
+
+                <div class="text-end mb-3">
+
+                    <a asp-action="ForgotPassword">
+
+                        @(await L.T("ForgotPassword"))
+
+                    </a>
+
+                </div>
+
+                <button type="submit"
+                        class="btn auth-btn w-100">
+
+                    @(await L.T("LoginButton"))
+
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+
+                @(await L.T("DontHaveAnAccount"))
+
+                <a asp-action="Register">
+
+                    @(await L.T("Register"))
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

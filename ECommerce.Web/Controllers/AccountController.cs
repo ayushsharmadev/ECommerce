@@ -1,12 +1,310 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ECommerce.Web.Services;
+using ECommerce.Web.ViewModels.Account;
+using ECommerce.Web.ViewModels.Address;
+using ECommerce.Web.ViewModels.Profile;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
-namespace ECommerce.Web.Controllers
+namespace ECommerce.Web.Controllers;
+
+public class AccountController : Controller
 {
-    public class AccountController : Controller
+    private readonly ApiService _apiService;
+    private readonly IWebHostEnvironment _environment;
+
+    public AccountController(
+        ApiService apiService, IWebHostEnvironment environment)
     {
-        public IActionResult Index()
+        _apiService = apiService;
+        _environment = environment;
+    }
+
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Login(
+        LoginViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var result =
+            await _apiService.LoginAsync(model);
+
+        if (result is null)
         {
-            return View();
+            ModelState.AddModelError(
+                string.Empty,
+                "Invalid credentials.");
+
+            return View(model);
         }
+
+        Response.Cookies.Append(
+     "access_token",
+     result.Token);
+
+        Response.Cookies.Append(
+            "refresh_token",
+            result.RefreshToken);
+
+        var claims = new List<Claim>
+{
+    new Claim(
+        ClaimTypes.Email,
+        result.Email),
+
+    new Claim(
+        ClaimTypes.Name,
+        result.Email)
+};
+
+        var identity =
+            new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+        var principal =
+            new ClaimsPrincipal(identity);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal);
+
+        Response.Cookies.Append(
+            "refresh_token",
+            result.RefreshToken);
+
+        return RedirectToAction(
+            "Index",
+            "Home");
+    }
+
+    [HttpGet]
+    public IActionResult Register()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Register(
+        RegisterViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var result =
+            await _apiService.RegisterAsync(model);
+
+        if (result is null)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Registration failed.");
+
+            return View(model);
+        }
+
+        return RedirectToAction(nameof(Login));
+    }
+
+    public async Task<IActionResult> Logout()
+    {
+        Response.Cookies.Delete(
+            "access_token");
+
+        Response.Cookies.Delete(
+            "refresh_token");
+
+        await HttpContext.SignOutAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        return RedirectToAction(
+            "Index",
+            "Home");
+    }
+
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult>
+ForgotPassword(
+    ForgotPasswordViewModel model)
+    {
+        await _apiService
+            .ForgotPasswordAsync(model);
+
+        TempData["Success"] =
+            "Reset token generated.";
+
+        return RedirectToAction(
+            nameof(Login));
+    }
+
+    [HttpGet]
+    public IActionResult ResetPassword(
+    string email,
+    string token)
+    {
+        var model =
+            new ResetPasswordViewModel
+            {
+                Email = email,
+                Token = token
+            };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword(
+    ResetPasswordViewModel model)
+    {
+        if (model.NewPassword !=
+            model.ConfirmPassword)
+        {
+            ModelState.AddModelError(
+                "",
+                "Passwords do not match.");
+
+            return View(model);
+        }
+
+        await _apiService
+            .ResetPasswordAsync(model);
+
+        TempData["Success"] =
+            "Password reset successful.";
+
+        return RedirectToAction(
+            nameof(Login));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var profile =
+            await _apiService
+                .GetProfileAsync();
+
+        if (profile == null)
+        {
+            return RedirectToAction(
+                nameof(Login));
+        }
+
+        return View(profile);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult>
+ Profile(ProfileViewModel model)
+    {
+        if (model.ProfileImage != null)
+        {
+            var uploadFolder =
+                Path.Combine(
+                    _environment.WebRootPath,
+                    "uploads",
+                    "profiles");
+
+            Directory.CreateDirectory(
+                uploadFolder);
+
+            var fileName =
+                $"{Guid.NewGuid()}" +
+                Path.GetExtension(
+                    model.ProfileImage.FileName);
+
+            var filePath =
+                Path.Combine(
+                    uploadFolder,
+                    fileName);
+
+            using var stream =
+                new FileStream(
+                    filePath,
+                    FileMode.Create);
+
+            await model.ProfileImage
+                .CopyToAsync(stream);
+
+            model.ProfileImageUrl =
+                $"/uploads/profiles/{fileName}";
+        }
+
+        await _apiService
+            .UpdateProfileAsync(model);
+
+        TempData["Success"] =
+            "Profile updated successfully.";
+
+        return RedirectToAction(
+            nameof(Profile));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult>
+Addresses()
+    {
+        var addresses =
+            await _apiService
+                .GetAddressesAsync();
+
+        return View(addresses);
+    }
+
+    [HttpGet]
+    public IActionResult AddAddress()
+    {
+        return View();
+    }
+
+
+    [HttpPost]
+    public async Task<IActionResult>
+AddAddress(
+    UserAddressViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await _apiService
+            .AddAddressAsync(model);
+
+        return RedirectToAction(
+            nameof(Addresses));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult>
+SetDefaultAddress(long id)
+    {
+        await _apiService
+            .SetDefaultAddressAsync(id);
+
+        return RedirectToAction(
+            nameof(Addresses));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult>
+DeleteAddress(long id)
+    {
+        await _apiService
+            .DeleteAddressAsync(id);
+
+        return RedirectToAction(
+            nameof(Addresses));
     }
 }

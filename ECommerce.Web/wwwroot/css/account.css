@@ -1,0 +1,195 @@
+﻿/* ====================================
+   AUTH PAGE
+==================================== */
+
+.auth-page {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #F8FAFC;
+    padding: 40px 20px;
+}
+
+/* ====================================
+   AUTH CARD
+==================================== */
+
+.auth-card {
+    width: 100%;
+    *  max-width: 500px;
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 15px 45px rgba(15,23,42,.08);
+}
+
+/* ====================================
+   AUTH HEADER
+==================================== */
+
+.auth-header {
+    text-align: *enter;
+    margin-bottom: 30px;
+}
+
+*.auth-header*h1 {
+    font-weight: 700;
+    col *r: #0F172A;
+}
+
+.auth-header p {
+    color: #64748B;
+}
+
+/* ====================================
+   FORM
+==================================== */
+
+.form-control {
+    border-radi *s: 12px;
+    min-height: 48px;
+}
+
+/* ====================================
+   FOOTER
+==================================== */
+
+.auth-footer {
+    margin-top: *4px;
+    text-align: center;
+}
+
+    .auth-footer a {
+        color: #2563EB;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+/* ====================================
+ AUTH PAGE
+==================================== */
+
+.auth-wrapper {
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    background: linear-gradient( 135deg, #EFF6FF, #F8FAFC);
+}
+
+/* ====================================
+ AUTH CONTAINER
+==================================== */
+
+.auth-container {
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: white;
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(15,23,42,.12);
+}
+
+/* ====================================
+ AUTH BRAND SECTION
+==================================== */
+
+.auth-brand-section {
+    background: linear-gradient( 135deg, #2563EB, #7C3AED);
+    color: white;
+    padding: 60px;
+}
+
+    .auth-brand-section h1 {
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+    }
+
+    .auth-brand-section p {
+        font-size: 1.1rem;
+        opacity: .95;
+    }
+
+/* ====================================
+ AUTH FEATURES
+==================================== */
+
+.auth-features {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-weight: 600;
+}
+
+/* ====================================
+ AUTH FORM SECTION
+==================================== */
+
+.auth-form-section {
+    padding: 60px;
+}
+
+    .auth-form-section h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+    }
+
+.auth-subtitle {
+    color: #64748B;
+    margin-bottom: 30px;
+}
+
+/* ====================================
+ AUTH INPUT
+==================================== */
+
+.auth-input {
+    height: 58px;
+    border-radius: 16px;
+    border: 1px solid #CBD5E1;
+}
+
+/* ====================================
+ AUTH BUTTON
+==================================== */
+
+.auth-btn {
+    height: 58px;
+    border-radius: 16px;
+    background: #2563EB;
+    border: none;
+    font-weight: 700;
+}
+
+/* ====================================
+ AUTH FOOTER
+==================================== */
+
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+}
+
+/* ====================================
+ RESPONSIVE
+==================================== */
+
+@media(max-width:992px) {
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand-section {
+        display: none;
+    }
+
+    .auth-form-section {
+        padding: 40px;
+    }
+}

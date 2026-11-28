@@ -1,0 +1,63 @@
+﻿@model List<ECommerce.Web.ViewModels.Localization.LanguageViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("Languages");
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between mb-4">
+
+        <h1>@(await L.T("Languages"))</h1>
+
+        <a asp-action="CreateLanguage"
+           class="btn btn-primary">
+
+            @(await L.T("AddLanguage"))
+
+        </a>
+
+    </div>
+
+    <table class="table table-striped">
+
+        <thead>
+
+            <tr>
+
+                <th>@(await L.T("Name"))</th>
+
+                <th>@(await L.T("Culture"))</th>
+
+                <th>@(await L.T("Default"))</th>
+
+                <th>@(await L.T("Status"))</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+
+                    <td>@item.Name</td>
+
+                    <td>@item.CultureCode</td>
+
+                    <td>@item.IsDefault</td>
+
+                    <td>@item.IsActive</td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

@@ -1,0 +1,93 @@
+﻿@inject ECommerce.Web.Services.LocalizationService L
+
+<section class="stats-section">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-badge">
+                📈 @(await L.T("PlatformGrowth"))
+            </span>
+
+            <h2>
+                @(await L.T("TrustedByThousands"))
+            </h2>
+
+            <p>
+                @(await L.T("DeliveringShoppingGlobal"))
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="stats-card">
+
+                    <h2>
+                        10K+
+                    </h2>
+
+                    <span>
+                        @(await L.T("HappyCustomers"))
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="stats-card">
+
+                    <h2>
+                        5K+
+                    </h2>
+
+                    <span>
+                        @(await L.T("DeliveredOrders"))
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="stats-card">
+
+                    <h2>
+                        500+
+                    </h2>
+
+                    <span>
+                        @(await L.T("PremiumProducts"))
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="stats-card">
+
+                    <h2>
+                        99%
+                    </h2>
+
+                    <span>
+                        @(await L.T("CustomerSatisfaction"))
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

@@ -1,0 +1,433 @@
+﻿/* ====================================
+GLOBAL
+==================================== */
+
+body {
+    overflow-x: hidden;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 70px;
+}
+
+    .section-header h2 {
+        font-size: 4rem;
+        font-weight: 900;
+        line-height: 1.1;
+        margin-top: 25px;
+        letter-spacing: -2px;
+    }
+
+    .section-header p {
+        color: #64748B;
+        font-size: 1.1rem;
+    }
+
+.section-badge {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(37,99,235,.1);
+    color: #2563EB;
+    font-weight: 600;
+}
+
+/* ====================================
+HERO SECTION
+==================================== */
+
+.hero-section {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    background: linear-gradient( 135deg, #0F172A, #1E293B, #2563EB);
+    color: white;
+}
+
+.hero-blur {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .35;
+}
+
+.hero-blur-1 {
+    width: 400px;
+    height: 400px;
+    background: #8B5CF6;
+    top: -100px;
+    left: -100px;
+    animation: float 8s infinite ease-in-out;
+}
+
+.hero-blur-2 {
+    width: 500px;
+    height: 500px;
+    background: #06B6D4;
+    bottom: -150px;
+    right: -150px;
+    animation: float 10s infinite ease-in-out;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(15px);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.hero-title {
+    font-size: 4.5rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-top: 25px;
+}
+
+.hero-description {
+    font-size: 1.2rem;
+    opacity: .85;
+    margin-top: 25px;
+    max-width: 600px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+}
+
+.hero-btn {
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-weight: 600;
+}
+
+.hero-image-wrapper {
+    position: relative;
+}
+
+.hero-image {
+    width: 100%;
+    border-radius: 30px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.40);
+    animation: float 6s infinite ease-in-out;
+}
+
+.hero-floating-stats {
+    display: flex;
+    gap: 20px;
+    margin-top: 50px;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    padding: 20px;
+    min-width: 140px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.10);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.15);
+}
+
+    .stat-card h3 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .stat-card span {
+        opacity: .8;
+        font-size: .9rem;
+    }
+
+/* ====================================
+BRANDS
+==================================== */
+
+.brands-section {
+    padding: 70px 0;
+    background: #fff;
+}
+
+.brands-wrapper {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.brand-item {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #CBD5E1;
+    transition: .3s ease;
+}
+
+    .brand-item:hover {
+        color: #2563EB;
+        transform: translateY(-5px);
+    }
+
+/* ====================================
+FEATURED PRODUCTS
+==================================== */
+
+.featured-products {
+    padding: 80px 0;
+    position: relative;
+}
+
+    .featured-products::before {
+        content: "";
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(37,99,235,.08);
+        position: absolute;
+        top: 50px;
+        right: -100px;
+        filter: blur(80px);
+    }
+
+/* ====================================
+CATEGORIES
+==================================== */
+
+.featured-categories {
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+}
+.category-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 24px;
+    text-align: center;
+    height: 100%;
+    box-shadow: 0 15px 35px rgba(15,23,42,.08);
+    transition: .35s ease;
+}
+
+    .category-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 25px 50px rgba(37,99,235,.15);
+    }
+
+.category-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 25px;
+    border-radius: 50%;
+    background: linear-gradient( 135deg, #2563EB, #8B5CF6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .category-icon i {
+        font-size: 2.3rem;
+        color: white;
+    }
+
+/* ====================================
+TRUST SECTION
+==================================== */
+
+.trust-section {
+    padding: 120px 0;
+    background: #F8FAFC;
+}
+
+.trust-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    text-align: center;
+    height: 100%;
+    transition: .35s ease;
+    box-shadow: 0 12px 30px rgba(15,23,42,.08);
+}
+
+    .trust-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 45px rgba(37,99,235,.18);
+    }
+
+    .trust-card i {
+        color: #2563EB;
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+
+    .trust-card h4 {
+        font-weight: 700;
+    }
+
+/* ====================================
+CTA SECTION
+==================================== */
+
+.cta-section {
+    padding: 120px 0;
+    background: white;
+}
+
+.cta-card {
+    background: linear-gradient( 135deg, #2563EB, #8B5CF6);
+    color: white;
+    border-radius: 30px;
+    padding: 80px 50px;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(37,99,235,.25);
+}
+
+    .cta-card h2 {
+        font-size: 3rem;
+        font-weight: 800;
+    }
+
+    .cta-card p {
+        font-size: 1.1rem;
+        opacity: .9;
+        margin: 20px 0 30px;
+    }
+
+/* ====================================
+STATS SECTION
+==================================== */
+
+.stats-section {
+    padding: 120px 0;
+    background: #F8FAFC;
+}
+
+.stats-card {
+    background: white;
+    padding: 35px;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(15,23,42,.08);
+    transition: .3s ease;
+}
+
+    .stats-card:hover {
+        transform: translateY(-10px);
+    }
+
+    .stats-card h2 {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #2563EB;
+    }
+
+    .stats-card span {
+        color: #64748B;
+    }
+
+/* ====================================
+ANIMATIONS
+==================================== */
+
+@keyframes float {
+
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+/* ====================================
+RESPONSIVE
+==================================== */
+
+@media (max-width: 991px) {
+
+    .hero-title {
+        font-size: 3rem;
+    }
+
+    .hero-floating-stats {
+        justify-content: center;
+    }
+
+    .brands-wrapper {
+        justify-content: center;
+    }
+
+    .cta-card h2 {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .hero-title {
+        font-size: 2.5rem;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .hero-btn {
+        width: 100%;
+    }
+}
+
+
+.stats-card {
+    background: white;
+    padding: 35px;
+    border-radius: 28px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(15,23,42,.08);
+    transition: all .35s ease;
+    height: 100%;
+}
+
+    .stats-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(37,99,235,.15);
+    }
+
+    .stats-card h2 {
+        font-size: 3rem;
+        font-weight: 900;
+        background: linear-gradient( 135deg, #2563EB, #8B5CF6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .stats-card span {
+        color: #64748B;
+        font-weight: 600;
+    }
+
+.category-meta {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #EEF2FF;
+    color: #2563EB;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.gradient-heading {
+    background: linear-gradient( 135deg, #2563EB, #8B5CF6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}   

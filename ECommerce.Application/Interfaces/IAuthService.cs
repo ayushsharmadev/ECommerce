@@ -1,4 +1,5 @@
 ﻿using ECommerce.Application.DTOs.Authentication;
+using ECommerce.Application.DTOs.Profile;
 
 namespace ECommerce.Application.Interfaces;
 
@@ -12,4 +13,17 @@ public interface IAuthService
 
     Task<AuthResponseDto?> RefreshTokenAsync(
     string refreshToken);
+
+    Task ForgotPasswordAsync(
+    ForgotPasswordDto dto);
+
+    Task ResetPasswordAsync(
+        ResetPasswordDto dto);
+
+    Task<ProfileDto?> GetProfileAsync(
+    long userId);
+
+    Task UpdateProfileAsync(
+        long userId,
+        ProfileDto dto);
 }

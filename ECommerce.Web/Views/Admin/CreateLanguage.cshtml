@@ -1,0 +1,50 @@
+﻿@model ECommerce.Web.ViewModels.Localization.LanguageViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("AddLanguage");
+}
+
+<div class="container py-5">
+
+    <div class="card shadow border-0">
+
+        <div class="card-body p-4">
+
+            <h2>@(await L.T("AddLanguage"))</h2>
+
+            <form method="post">
+
+                <div class="mb-3">
+
+                    <label asp-for="Name">@(await L.T("Name"))</label>
+
+                    <input asp-for="Name"
+                           class="form-control" />
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="CultureCode">@(await L.T("CultureCode"))</label>
+
+                    <input asp-for="CultureCode"
+                           class="form-control"
+                           placeholder="ja-JP" />
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+
+                    @(await L.T("Save"))
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

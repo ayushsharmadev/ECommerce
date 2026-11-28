@@ -1,0 +1,51 @@
+﻿@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("OrderSuccess");
+}
+
+<section class="success-page">
+
+    <div class="container">
+
+        <div class="success-card">
+
+            <div class="success-icon">
+
+                ✓
+
+            </div>
+
+            <h1>
+                @(await L.T("OrderSuccessfullyPlaced"))
+            </h1>
+
+            <p>
+                @(await L.T("OrderReceivedProcessing"))
+            </p>
+
+            <div class="success-actions">
+
+                <a asp-controller="Orders"
+                   asp-action="Index"
+                   class="btn btn-primary">
+
+                    @(await L.T("ViewMyOrders"))
+
+                </a>
+
+                <a asp-controller="Products"
+                   asp-action="Index"
+                   class="btn btn-outline-primary">
+
+                    @(await L.T("ContinueShopping"))
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

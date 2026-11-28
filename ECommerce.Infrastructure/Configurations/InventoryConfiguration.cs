@@ -23,8 +23,8 @@ public class InventoryConfiguration : IEntityTypeConfiguration<Inventory>
             .IsRowVersion();
 
         builder.HasOne(x => x.Product)
-            .WithOne()
-            .HasForeignKey<Inventory>(x => x.ProductId)
-            .OnDelete(DeleteBehavior.Restrict);
+     .WithOne(x => x.Inventory)
+     .HasForeignKey<Inventory>(x => x.ProductId)
+     .OnDelete(DeleteBehavior.Restrict);
     }
 }

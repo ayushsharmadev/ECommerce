@@ -20,4 +20,9 @@ public class CreateProductDto
 
     [Range(0.01, 99999999)]
     public decimal Price { get; set; }
+
+    public bool IsFeatured { get; set; }
+
+    public decimal DiscountPercentage { get; set; }
+
 }

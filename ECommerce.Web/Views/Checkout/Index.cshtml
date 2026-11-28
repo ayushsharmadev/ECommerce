@@ -1,0 +1,111 @@
+﻿@model ECommerce.Web.ViewModels.CheckOut.CheckoutViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("Checkout");
+}
+
+<section class="checkout-page">
+
+    <div class="container">
+
+        <div class="checkout-header">
+
+            <span class="checkout-badge">
+                🔒 @(await L.T("SecureCheckout"))
+            </span>
+
+            <h1>
+                @(await L.T("CompleteYourPurchase"))
+            </h1>
+
+            <p>
+                @(await L.T("ReviewOrderSecurely"))
+            </p>
+
+        </div>
+
+        <div class="checkout-card">
+
+            <div class="checkout-icon">
+
+                <i class="bi bi-bag-check-fill"></i>
+
+            </div>
+
+            <h3>
+                @(await L.T("ReadyToPlaceOrder"))
+            </h3>
+
+            <p>
+                @(await L.T("ProductsReadyConfirm"))
+            </p>
+
+
+            <form asp-action="PlaceOrder"
+                  method="post">
+
+                <div class="checkout-addresses">
+
+                    <h3>
+                        @(await L.T("DeliveryAddress"))
+                    </h3>
+
+                    @foreach (var address in Model.Addresses)
+                    {
+                        <label class="address-option">
+
+                            <input type="radio"
+                                   asp-for="SelectedAddressId"
+                                   value="@address.Id" />
+
+                            <div>
+
+                                <strong>
+                                    @(await L.T(address.AddressType))
+                                </strong>
+
+                                <br />
+
+                                @address.FullName
+
+                                <br />
+
+                                @address.AddressLine1
+
+                                <br />
+
+                                @address.City
+
+                            </div>
+
+                        </label>
+                    }
+
+                </div>
+
+                <div class="checkout-summary">
+
+                    <h3>
+                        @(await L.T("Total"))
+                    </h3>
+
+                    <h2>
+                        ₹@Model.TotalAmount.ToString("N2")
+                    </h2>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        @(await L.T("PlaceOrder"))
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>

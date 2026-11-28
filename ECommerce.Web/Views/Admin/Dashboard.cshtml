@@ -1,0 +1,65 @@
+﻿@model ECommerce.Web.ViewModels.Admin.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-5">
+
+    <h1 class="mb-4">
+        Admin Dashboard
+    </h1>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+
+            <div class="card p-4">
+
+                <h3>@Model.TotalUsers</h3>
+
+                <p>Total Users</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card p-4">
+
+                <h3>@Model.TotalProducts</h3>
+
+                <p>Total Products</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card p-4">
+
+                <h3>@Model.TotalOrders</h3>
+
+                <p>Total Orders</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card p-4">
+
+                <h3>₹@Model.TotalRevenue</h3>
+
+                <p>Total Revenue</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

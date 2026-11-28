@@ -1,0 +1,174 @@
+﻿@model ECommerce.Web.ViewModels.Cart.CartViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("ShoppingCart");
+}
+
+<section class="cart-page">
+    <div class="container">
+
+        <div class="cart-header mb-5">
+            <h1>@(await L.T("ShoppingCart"))</h1>
+            <p>@(await L.T("ReviewSelectedItems"))</p>
+            <div class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+
+                @Model.TotalItems @(await L.T("ItemsInCart"))
+
+            </div>
+        </div>
+
+        @if (Model == null || !Model.Items.Any())
+        {
+            <div class="empty-cart text-center">
+
+                <h3>@(await L.T("YourCartIsEmpty"))</h3>
+
+                <p>
+                    @(await L.T("StartExploringCart"))
+                </p>
+
+                <a asp-controller="Products"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    @(await L.T("BrowseProducts"))
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                <div class="col-lg-8">
+
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="cart-item-card mb-4">
+                            <div class="card-body">
+
+                                <div class="row align-items-center">
+
+                                    <div class="col-md-2 text-center">
+
+                                        <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl)
+                                             ? "/images/no-image.png"
+                                             : item.ImageUrl)"
+                                             alt="@item.ProductName"
+                                             class="cart-product-image" />
+
+                                    </div>
+
+                                    <div class="col-md-3">
+
+                                        <h5 class="cart-product-title mb-2">
+                                            @item.ProductName
+                                        </h5>
+
+                                        <span class="cart-product-price">
+
+                                            ₹@item.UnitPrice.ToString("N2")
+                                        </span>
+
+                                    </div>
+
+                                    <div class="col-md-3">
+
+                                        <form asp-controller="Cart"
+                                              asp-action="Update"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="productId"
+                                                   value="@item.ProductId" />
+
+                                            <input type="number"
+                                                   name="quantity"
+                                                   value="@item.Quantity"
+                                                   min="1"
+                                                   class="form-control mb-2" />
+
+                                            <button type="submit"
+                                                    class="btn btn-primary update-btn w-100">
+                                                @(await L.T("Update"))
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                    <div class="col-md-2 text-center">
+
+                                        <form asp-controller="Cart"
+                                              asp-action="Remove"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="productId"
+                                                   value="@item.ProductId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger remove-btn">
+                                                @(await L.T("Remove"))
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                    <div class="col-md-2 text-end">
+
+                                        <strong class="fs-5">
+                                            ₹@item.TotalPrice.ToString("N2")
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+
+                            <h3>@(await L.T("OrderSummary"))</h3>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between">
+                                <span>@(await L.T("Items"))</span>
+                                <span>@Model.TotalItems</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-3">
+                                <span>@(await L.T("Total"))</span>
+                                <strong>
+                                    ₹@Model.GrandTotal.ToString("N2")
+                                </strong>
+                            </div>
+
+                            <a asp-controller="Checkout"
+                               asp-action="Index"
+                               class="btn btn-primary checkout-btn w-100 mt-4">
+
+                                @(await L.T("ProceedToCheckout"))
+
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+</section>

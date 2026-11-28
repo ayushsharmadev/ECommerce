@@ -1,0 +1,104 @@
+﻿@model ECommerce.Web.ViewModels.Product.ProductViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+<div class="product-card">
+
+    <div class="product-image-wrapper">
+
+        <form asp-controller="Wishlist"
+              asp-action="Add"
+              method="post">
+
+            <input type="hidden"
+                   name="productId"
+                   value="@Model.Id" />
+
+            <button type="submit"
+                    class="wishlist-btn">
+
+                ❤
+
+            </button>
+
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(Model.PrimaryImageUrl))
+        {
+            <img src="@Model.PrimaryImageUrl"
+                 alt="@Model.Name"
+                 class="product-image">
+        }
+        else
+        {
+            <div class="product-placeholder">
+                @Model.Name.Substring(0, 1)
+            </div>
+        }
+
+        <span class="product-badge">
+            @(await L.T("New"))
+        </span>
+
+    </div>
+
+    <div class="product-content">
+
+        <div class="product-category">
+            @Model.CategoryName
+        </div>
+
+        <h3 class="product-title">
+            @Model.Name
+        </h3>
+
+        <div class="product-rating">
+            ⭐⭐⭐⭐⭐
+            <span>(4.9)</span>
+        </div>
+
+        <div class="product-price-area">
+
+            @if (Model.DiscountPercentage > 0)
+            {
+                <span class="discount-pill">
+                    @Model.DiscountPercentage% @(await L.T("Off"))
+                </span>
+
+                <div class="price-group">
+
+                    <span class="old-price">
+                        ₹@Model.OriginalPrice?.ToString("N0")
+                    </span>
+
+                    <span class="new-price">
+                        ₹@Model.Price.ToString("N0")
+                    </span>
+
+                </div>
+            }
+            else
+            {
+                <span class="new-price">
+                    ₹@Model.Price.ToString("N0")
+                </span>
+            }
+
+        </div>
+
+        <div class="product-actions">
+
+            <a asp-controller="Products"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+
+                @(await L.T("ViewDetails"))
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

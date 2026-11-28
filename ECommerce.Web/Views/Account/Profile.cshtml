@@ -1,0 +1,214 @@
+﻿@model ECommerce.Web.ViewModels.Profile.ProfileViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("MyProfile");
+}
+
+<section class="profile-page">
+
+    <div class="container">
+
+        <div class="profile-header">
+
+            <h1>@(await L.T("MyProfile"))</h1>
+
+            <p>
+                @(await L.T("ManageAccountDetails"))
+            </p>
+
+        </div>
+
+       
+        @if (TempData?["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+
+        <form method="post" enctype="multipart/form-data">
+
+            <div class="profile-card">
+
+                <div class="row g-4">
+
+                    <div class="col-lg-4">
+
+                        <div class="profile-avatar">
+
+                            <img id="profilePreview"
+                                 src="@(string.IsNullOrWhiteSpace(Model.ProfileImageUrl)
+                                 ? "/images/default-user.png"
+                                 : Model.ProfileImageUrl)"
+                                 alt="@(await L.T("Profile"))" />
+
+                            <input asp-for="ProfileImage"
+                                   type="file"
+                                   id="imageInput"
+                                   accept="image/*"
+                                   class="form-control mt-3" />
+
+                        </div>
+
+                        <div class="profile-user-card">
+
+                            <h3>
+                                @Model.FirstName @Model.LastName
+                            </h3>
+
+                            <p class="profile-email">
+
+                                @Model.Email
+
+                            </p>
+
+                            <div class="profile-status">
+
+                                @(await L.T("PremiumMember"))
+
+                            </div>
+
+                            <p class="member-since">
+
+                                @(await L.T("MemberSince"))
+                                @Model.MemberSince.ToString("MMM yyyy")
+
+                            </p>
+                            <div class="profile-progress">
+
+                                <span>
+                                    @(await L.T("ProfileCompletion"))
+                                </span>
+
+                                <div class="progress mt-2">
+
+                                    @if (Model.CompletionPercentage >= 90)
+                                    {
+                                        <span class="profile-status-complete">
+
+                                            ✅ @(await L.T("CompleteProfile"))
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="profile-status-pending">
+
+                                            ⚠ @(await L.T("CompleteYourProfile"))
+
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-8">
+
+                        <div class="row g-3">
+                            <h4 class="profile-section-title">
+
+                                @(await L.T("PersonalInformation"))
+
+                            </h4>
+                            <div class="col-md-6">
+                                <label asp-for="FirstName">@(await L.T("FirstName"))</label>
+                                <input asp-for="FirstName"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="LastName">@(await L.T("LastName"))</label>
+                                <input asp-for="LastName"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email">@(await L.T("Email"))</label>
+                                <input asp-for="Email"
+                                       readonly
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber">@(await L.T("PhoneNumber"))</label>
+                                <input asp-for="PhoneNumber"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="AlternatePhoneNumber">@(await L.T("AlternatePhone"))</label>
+                                <input asp-for="AlternatePhoneNumber"
+                                       class="form-control" />
+                            </div>
+                            <h4 class="profile-section-title">
+
+                                @(await L.T("AddressInformation"))
+
+                            </h4>
+                            <div class="col-md-6">
+                                <label asp-for="PostalCode">@(await L.T("PostalCode"))</label>
+                                <input asp-for="PostalCode"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="AddressLine1">@(await L.T("AddressLine1"))</label>
+                                <input asp-for="AddressLine1"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="AddressLine2">@(await L.T("AddressLine2"))</label>
+                                <input asp-for="AddressLine2"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="City">@(await L.T("City"))</label>
+                                <input asp-for="City"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="State">@(await L.T("State"))</label>
+                                <input asp-for="State"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Country">@(await L.T("Country"))</label>
+                                <input asp-for="Country"
+                                       class="form-control" />
+                            </div>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary profile-save-btn">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            @(await L.T("SaveProfile"))
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script src="~/js/profile.js"></script>

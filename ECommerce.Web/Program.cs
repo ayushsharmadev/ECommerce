@@ -1,7 +1,38 @@
+using ECommerce.Web.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services
+    .AddControllersWithViews();
+
+builder.Services
+    .AddAuthentication("Cookies")
+    .AddCookie("Cookies", options =>
+    {
+        options.LoginPath = "/Account/Login";
+
+        options.AccessDeniedPath =
+            "/Account/Login";
+
+        options.ExpireTimeSpan =
+            TimeSpan.FromDays(7);
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddHttpClient<ApiService>(
+    client =>
+    {
+        client.BaseAddress =
+            new Uri("https://localhost:7075/");
+    });
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<LocalizationService>();
+
+builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
@@ -15,6 +46,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

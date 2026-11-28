@@ -38,10 +38,44 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<UserAddress> UserAddresses { get; set; }
+
+    public DbSet<WishlistItem> WishlistItems { get; set; }
+
+    public DbSet<Language> Languages => Set<Language>();
+
+    public DbSet<Translation> Translations => Set<Translation>();
+
+    public DbSet<Currency> Currencies => Set<Currency>();
+
+    public DbSet<LanguageKey> LanguageKeys => Set<LanguageKey>();
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(
             Assembly.GetExecutingAssembly());
+
+        modelBuilder.Entity<Role>().HasData(
+
+      new Role
+      {
+          Id = 1,
+          Name = "Admin"
+      },
+
+      new Role
+      {
+          Id = 2,
+          Name = "Customer"
+      }
+  );
+
+        modelBuilder.Entity<Translation>()
+  .HasIndex(x => new { x.LanguageId, x.LanguageKeyId })
+  .IsUnique();
+
+
 
         base.OnModelCreating(modelBuilder);
     }

@@ -1,0 +1,275 @@
+﻿@model List<ECommerce.Web.ViewModels.Product.ProductViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    ViewData["Title"] = await L.T("Products");
+}
+
+<div class="container py-5">
+
+    <div class="product-filter-card mb-5  filter-glass-card">
+
+        <form method="get">
+
+            <div class="row g-3">
+
+                <div class="col-lg-4">
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           placeholder="@(await L.T("SearchProductsPlaceholder"))" />
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <input type="number"
+                           name="minPrice"
+                           value="@ViewBag.MinPrice"
+                           class="form-control"
+                           placeholder="@(await L.T("MinPrice"))" />
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <input type="number"
+                           name="maxPrice"
+                           value="@ViewBag.MaxPrice"
+                           class="form-control"
+                           placeholder="@(await L.T("MaxPrice"))" />
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <select name="sortBy"
+                            class="form-select">
+
+                        <option selected="@(ViewBag.SortBy == null)">
+                            @(await L.T("LatestProducts"))
+                        </option>
+
+                        <option value="priceasc"
+                                selected="@(ViewBag.SortBy == "priceasc")">
+
+                            @(await L.T("PriceLowToHigh"))
+
+                        </option>
+
+                        <option value="pricedesc"
+                                selected="@(ViewBag.SortBy == "pricedesc")">
+
+                            @(await L.T("PriceHighToLow"))
+
+                        </option>
+
+                        <option value="name"
+                                selected="@(ViewBag.SortBy == "name")">
+
+                            @(await L.T("NameAZ"))
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <button type="submit" class="btn btn-primary w-100">
+
+                        @(await L.T("Apply"))
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-5 border-bottom pb-3">
+        <div>
+            <h1 class="fw-bold text-dark mb-1">@(await L.T("Products"))</h1>
+            <p class="text-muted mb-0">@(await L.T("DiscoverPremiumItems"))</p>
+        </div>
+        <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill fw-medium">
+            @Model?.Count @(await L.T("ItemsAvailable"))
+        </span>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="row g-4 ">
+        @if (Model != null && Model.Count > 0)
+        {
+            @foreach (var product in Model)
+            {
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="card w-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative product-card transition-all d-flex flex-column" style="transition: transform 0.25s ease, box-shadow 0.25s ease;">
+
+                        <form asp-controller="Wishlist"
+                              asp-action="Add"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="productId"
+                                   value="@product.Id" />
+
+                            <button type="submit"
+                                    class="wishlist-heart-btn">
+
+                                ❤
+
+                            </button>
+
+                        </form>
+
+                        <!-- Category Badge -->
+                        <span class="badge position-absolute top-0 start-0 m-3 z-1 shadow-sm px-2.5 py-2 rounded-3 text-dark"
+                              style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.4);">
+                            @product.CategoryName
+                        </span>
+
+                        @if (product.DiscountPercentage > 0)
+                        {
+                            <span class="discount-corner-badge">
+
+                                @product.DiscountPercentage% @(await L.T("Off"))
+
+                            </span>
+                        }
+                        <!-- Product Image Area -->
+                        <div class="bg-light d-flex align-items-center justify-content-center overflow-hidden ratio ratio-4x3" style="background-color: #f8f9fa;">
+                            @if (!string.IsNullOrEmpty(product.PrimaryImageUrl))
+                            {
+                                <img src="@product.PrimaryImageUrl" alt="@product.Name" class="img-fluid object-fit-cover w-100 h-100" />
+                            }
+                            else
+                            {
+                                <!-- Clean structural placeholder layout for missing image data -->
+                                <div class="d-flex flex-column align-items-center text-muted opacity-50 py-5">
+                                    <svg xmlns="http://w3.org" width="32" height="32" fill="currentColor" class="bi bi-image mb-2" viewBox="0 0 16 16">
+                                        <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
+                                        <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z" />
+                                    </svg>
+                                    <span class="small">@(await L.T("NoImageProvided"))</span>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Card Body Context -->
+                        <div class="card-body d-flex flex-column p-4">
+                            <h5 class="card-title fw-bold text-dark text-truncate mb-2" title="@product.Name">
+                                @product.Name
+                            </h5>
+
+                            <p class="card-text text-muted small flex-grow-1 mb-4" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                @product.Description
+                            </p>
+
+                            <!-- Pricing and Action Block -->
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                                <div>
+                                    <span class="text-muted d-block fw-semibold mb-1" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;">@(await L.T("Price"))</span>
+                                    @if (product.DiscountPercentage > 0)
+                                    {
+                                        <div>
+
+                                            <div class="text-muted text-decoration-line-through">
+
+                                                ₹@product.OriginalPrice?.ToString("N0")
+
+                                            </div>
+
+                                            <div class="fs-5 fw-bold text-primary">
+
+                                                ₹@product.Price.ToString("N0")
+
+                                            </div>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="fs-5 fw-bold text-primary">
+
+                                            ₹@product.Price.ToString("N0")
+
+                                        </span>
+                                    }
+                                </div>
+
+                                @if (product.StockQuantity > 0)
+                                {
+
+                                    <div class="d-flex gap-2">
+
+                                        <form asp-controller="Cart"
+                                              asp-action="Add"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="productId"
+                                                   value="@product.Id" />
+
+                                            <input type="hidden"
+                                                   name="quantity"
+                                                   value="1" />
+
+                                            <button type="submit"
+                                                    class="btn btn-primary">
+
+                                                @(await L.T("AddToCart"))
+
+                                            </button>
+
+                                        </form>
+
+                                        <a asp-controller="Products"
+                                           asp-action="Details"
+                                           asp-route-id="@product.Id"
+                                           class="btn btn-outline-dark">
+
+                                            @(await L.T("View"))
+
+                                        </a>
+
+                                    </div>
+
+                                }
+                                else
+                                {
+                                    <button class="btn btn-outline-secondary rounded-3 px-3 py-2 disabled opacity-75 fw-medium">
+                                        @(await L.T("OutOfStock"))
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+
+                <div class="alert alert-info">
+
+                    @(await L.T("NoProductsFound"))
+
+                </div>
+
+            </div>
+        }
+    </div>
+
+</div>

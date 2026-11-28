@@ -23,5 +23,52 @@ public class User : BaseEntity
     public string? RefreshToken { get; set; }
 
     public DateTime? RefreshTokenExpiryTime { get; set; }
+
+    public string? PasswordResetToken { get; set; }
+
+    public DateTime? PasswordResetTokenExpiryUtc { get; set; }
+
+    public string? PhoneNumber { get; set; }
+
+    public string? AlternatePhoneNumber { get; set; }
+
+    public string? AddressLine1 { get; set; }
+
+    public string? AddressLine2 { get; set; }
+
+    public string? City { get; set; }
+
+    public string? State { get; set; }
+
+    public string? Country { get; set; }
+
+    public string? PostalCode { get; set; }
+
+    public string? ProfileImageUrl { get; set; }
+
+    public ICollection<UserAddress> Addresses
+    {
+        get;
+        set;
+    } = new List<UserAddress>();
+
+    public ICollection<WishlistItem>
+    WishlistItems
+    {
+        get;
+        set;
+    }
+=
+new List<WishlistItem>();
+
+
+    public long? LanguageId { get; set; }
+
+    public Language? Language { get; set; }
+
+    public long? CurrencyId { get; set; }
+
+    public Currency? Currency { get; set; }
+
 }
 
