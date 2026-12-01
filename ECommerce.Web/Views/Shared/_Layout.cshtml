@@ -187,12 +187,10 @@
 
                                 </li>
                                 <li>
-                                    <a class="dropdown-item text-danger"
-                                       asp-controller="Account"
-                                       asp-action="Logout">
-                                        <i class="bi bi-box-arrow-right"></i>
-                                       @(await L.T("Logout"))
-                                    </a>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-link nav-link">Logout</button>
+                                    </form>
+
                                 </li>
                             </ul>
                         </li>

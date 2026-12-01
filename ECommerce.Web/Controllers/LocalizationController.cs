@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Web.Controllers;
 
+[AllowAnonymous]
 public class LocalizationController : Controller
 {
     public IActionResult SetLanguage(string culture)

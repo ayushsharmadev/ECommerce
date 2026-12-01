@@ -1,10 +1,12 @@
 ﻿using ECommerce.Web.Models.Common;
-using ECommerce.Web.ViewModels.Product;
 using ECommerce.Web.Services;
+using ECommerce.Web.ViewModels.Product;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Web.Controllers;
 
+[AllowAnonymous]
 public class ProductsController : Controller
 {
     private readonly ApiService _apiService;

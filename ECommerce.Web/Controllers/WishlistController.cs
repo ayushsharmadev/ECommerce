@@ -5,49 +5,42 @@ using Microsoft.AspNetCore.Mvc;
 namespace ECommerce.Web.Controllers;
 
 [Authorize]
-public class WishlistController
-    : Controller
+public class WishlistController : Controller
 {
     private readonly ApiService _apiService;
 
-    public WishlistController(
-        ApiService apiService)
+    public WishlistController(ApiService apiService)
     {
         _apiService = apiService;
     }
 
-    public async Task<IActionResult>
-    Index()
+    [HttpGet]
+    public async Task<IActionResult> Index()
     {
-        var items =
-            await _apiService
-                .GetWishlistAsync();
-
+        var items = await _apiService.GetWishlistAsync();
         return View(items);
     }
 
     [HttpPost]
-    public async Task<IActionResult>
-    Add(long productId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Add(long productId)
     {
-        await _apiService
-            .AddToWishlistAsync(
-                productId);
+        await _apiService.AddToWishlistAsync(productId);
 
-        return Redirect(
-            Request.Headers["Referer"]
-            .ToString());
+        var referer = Request.Headers.Referer.ToString();
+        if (!string.IsNullOrEmpty(referer) && Url.IsLocalUrl(referer))
+        {
+            return Redirect(referer);
+        }
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
-    public async Task<IActionResult>
-    Remove(long productId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Remove(long productId)
     {
-        await _apiService
-            .RemoveFromWishlistAsync(
-                productId);
-
-        return RedirectToAction(
-            nameof(Index));
+        await _apiService.RemoveFromWishlistAsync(productId);
+        return RedirectToAction(nameof(Index));
     }
 }

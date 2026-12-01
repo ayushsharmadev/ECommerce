@@ -15,18 +15,20 @@ public class CartController : Controller
         _apiService = apiService;
     }
 
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
         var cart = await _apiService.GetCartAsync();
-
         return View(cart);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Add(
-        int productId,
-        int quantity = 1)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Add(int productId, int quantity = 1)
     {
+        if (quantity < 1)
+            quantity = 1;
+
         await _apiService.AddToCartAsync(
             new AddToCartRequest
             {
@@ -34,15 +36,12 @@ public class CartController : Controller
                 Quantity = quantity
             });
 
-        return RedirectToAction(
-            "Index",
-            "Cart");
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
-    public async Task<IActionResult> Update(
-    int productId,
-    int quantity)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(int productId, int quantity)
     {
         await _apiService.UpdateCartAsync(
             new UpdateCartRequest
@@ -55,12 +54,10 @@ public class CartController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Remove(
-    int productId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Remove(int productId)
     {
-        await _apiService.RemoveCartItemAsync(
-            productId);
-
+        await _apiService.RemoveCartItemAsync(productId);
         return RedirectToAction(nameof(Index));
     }
 }

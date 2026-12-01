@@ -18,45 +18,38 @@ public class CheckoutController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var addresses =
-            await _apiService
-                .GetAddressesAsync();
+        var addresses = await _apiService.GetAddressesAsync();
+        var cart = await _apiService.GetCartAsync();
 
-        var cart =
-            await _apiService
-                .GetCartAsync();
-
-        var model =
-            new CheckoutViewModel
-            {
-                Addresses = addresses,
-
-                TotalAmount =
-                    cart?.GrandTotal ?? 0,
-
-                SelectedAddressId =
-                    addresses
-                    .FirstOrDefault(x =>
-                        x.IsDefault)
-                    ?.Id ?? 0
-            };
+        var model = new CheckoutViewModel
+        {
+            Addresses = addresses,
+            TotalAmount = cart?.GrandTotal ?? 0,
+            SelectedAddressId = addresses
+                .FirstOrDefault(x => x.IsDefault)?.Id ?? 0
+        };
 
         return View(model);
     }
 
     [HttpPost]
-    public async Task<IActionResult>
- PlaceOrder(
-     CheckoutViewModel model)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PlaceOrder(CheckoutViewModel model)
     {
-        await _apiService
-     .CheckoutAsync(
-         model.SelectedAddressId);
+        if (model.SelectedAddressId <= 0)
+        {
+            ModelState.AddModelError(string.Empty, "Please select a delivery address.");
+            model.Addresses = await _apiService.GetAddressesAsync();
+            var cart = await _apiService.GetCartAsync();
+            model.TotalAmount = cart?.GrandTotal ?? 0;
+            return View("Index", model);
+        }
 
-        return RedirectToAction(
-            "Success");
+        await _apiService.CheckoutAsync(model.SelectedAddressId);
+        return RedirectToAction(nameof(Success));
     }
 
+    [HttpGet]
     public IActionResult Success()
     {
         return View();

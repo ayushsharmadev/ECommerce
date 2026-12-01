@@ -1,13 +1,15 @@
 using ECommerce.Web.Models;
 using ECommerce.Web.Models.Common;
-using ECommerce.Web.ViewModels.Product;
 using ECommerce.Web.Services;
 using ECommerce.Web.ViewModels.Home;
+using ECommerce.Web.ViewModels.Product;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace ECommerce.Web.Controllers
 {
+    [AllowAnonymous]
     public class HomeController : Controller
     {
         private readonly ApiService _apiService;

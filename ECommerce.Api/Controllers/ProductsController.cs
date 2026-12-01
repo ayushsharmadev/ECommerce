@@ -1,12 +1,12 @@
 ﻿using ECommerce.Application.Common;
 using ECommerce.Application.DTOs.Products;
 using ECommerce.Application.Interfaces;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
-//[Authorize]
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class ProductsController : ControllerBase
@@ -14,22 +14,20 @@ public class ProductsController : ControllerBase
     private readonly IProductService _productService;
     private readonly ILogger<ProductsController> _logger;
 
-
     public ProductsController(
-    IProductService productService,
-    ILogger<ProductsController> logger)
+        IProductService productService,
+        ILogger<ProductsController> logger)
     {
         _productService = productService;
         _logger = logger;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> GetAll(
-     [FromQuery] PagedRequestDto request)
+        [FromQuery] PagedRequestDto request)
     {
-        var products =
-            await _productService.GetAllAsync(request);
-
+        var products = await _productService.GetAllAsync(request);
         return Ok(products);
     }
 
@@ -44,11 +42,12 @@ public class ProductsController : ControllerBase
         var product = await _productService.CreateAsync(dto);
 
         return CreatedAtAction(
-            nameof(GetAll),
+            nameof(GetById),
             new { id = product.Id },
             product);
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:long}")]
     public async Task<ActionResult<ProductDto>> GetById(long id)
     {
@@ -64,18 +63,16 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-
     [HttpPut("{id:long}")]
     public async Task<ActionResult<ProductDto>> Update(
-    long id,
-    UpdateProductDto dto)
+        long id,
+        UpdateProductDto dto)
     {
         _logger.LogInformation(
-    "Updating product {ProductId}",
-    id);
+            "Updating product {ProductId}",
+            id);
 
-        var product = await _productService
-            .UpdateAsync(id, dto);
+        var product = await _productService.UpdateAsync(id, dto);
 
         if (product is null)
             return NotFound();
@@ -87,8 +84,8 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> Delete(long id)
     {
         _logger.LogInformation(
-      "Deleting product {ProductId}",
-      id);
+            "Deleting product {ProductId}",
+            id);
 
         var deleted = await _productService.DeleteAsync(id);
 

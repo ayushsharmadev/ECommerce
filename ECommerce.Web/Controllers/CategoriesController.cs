@@ -1,8 +1,10 @@
 ﻿using ECommerce.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Web.Controllers;
 
+[AllowAnonymous]
 public class CategoriesController : Controller
 {
     private readonly ApiService _apiService;
