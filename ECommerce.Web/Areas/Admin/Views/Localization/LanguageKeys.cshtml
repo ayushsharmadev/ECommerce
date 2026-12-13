@@ -1,0 +1,74 @@
+﻿@model List<ECommerce.Web.ViewModels.Admin.AdminLanguageKeyViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h2>
+
+            @(await L.T("LanguageKeys"))
+
+        </h2>
+
+    </div>
+
+</div>
+
+<div class="card admin-card">
+
+    <div class="card-body">
+
+        <table class="table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Id</th>
+
+                    <th>
+                        @(await L.T("KeyName"))
+                    </th>
+
+                    <th>
+                        @(await L.T("Description"))
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>
+                            @item.Id
+                        </td>
+
+                        <td>
+                            @item.Name
+                        </td>
+
+                        <td>
+                            @item.Description
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

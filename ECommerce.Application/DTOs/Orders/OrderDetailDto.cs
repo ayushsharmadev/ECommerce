@@ -8,6 +8,9 @@ public class OrderDetailDto
 
     public string Status { get; set; } = string.Empty;
 
-    public List<OrderItemDetailDto> Items { get; set; }
-        = new();
+    public string? StatusReason { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; }
+
+    public List<OrderItemDetailDto> Items { get; set; }  = new();
 }

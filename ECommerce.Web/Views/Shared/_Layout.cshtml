@@ -49,6 +49,7 @@
 
     <link rel="stylesheet"
           href="~/css/address.css" />
+
 </head>
 <body>
 
@@ -133,66 +134,115 @@
                             </a>
                         </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle"
+                        <li class="nav-item dropdown user-menu">
+
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2"
                                href="#"
                                role="button"
-                               data-bs-toggle="dropdown"
-                               aria-expanded="false">
-                                @(User.Identity.Name?.Split('@')[0])
+                               data-bs-toggle="dropdown">
+
+                                <div class="user-avatar">
+
+                                    @(User.Identity.Name!.Substring(0, 1).ToUpper())
+
+                                </div>
+
+                                <span class="fw-semibold">
+
+                                    @(User.Identity.Name?.Split('@')[0])
+
+                                </span>
+
                             </a>
 
-                            <ul class="dropdown-menu dropdown-menu-end">
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 user-dropdown">
+
                                 <li>
-                                    <a class="dropdown-item"
-                                       asp-controller="Account"
-                                       asp-action="Profile">
-                                        <i class="bi bi-person"></i>
-                                @(await L.T("MyProfile"))
-                                    </a>
+                                    <div class="dropdown-header fw-bold">
+
+                                        @(User.Identity.Name)
+
+                                    </div>
                                 </li>
+
+                                <li><hr class="dropdown-divider"></li>
+
+                            
                                 <li>
-                                    <a class="dropdown-item"
+                                    <a class="dropdown-item rounded-3 py-2"
                                        asp-controller="Orders"
                                        asp-action="Index">
-                                        <i class="bi bi-bag"></i>
-                                     @(await L.T("MyOrders"))
+
+                                        <i class="bi bi-bag me-2"></i>
+
+                                        @(await L.T("MyOrders"))
+
                                     </a>
                                 </li>
+
                                 <li>
+                                    <a class="dropdown-item rounded-3 py-2"
+                                       asp-controller="Account"
+                                       asp-action="Addresses">
 
-                                    <li>
+                                        <i class="bi bi-geo-alt me-2"></i>
 
-                                        <a class="dropdown-item"
-                                           asp-controller="Account"
-                                           asp-action="Addresses">
+                                        @(await L.T("MyAddresses"))
 
-                                       @(await L.T("MyAddresses"))
-
-                                        </a>
-
-                                    </li>
-                                    <hr class="dropdown-divider" />
+                                    </a>
                                 </li>
 
                                 <li>
-
-                                    <a class="dropdown-item"
+                                    <a class="dropdown-item rounded-3 py-2"
                                        asp-controller="Wishlist"
                                        asp-action="Index">
 
-                                        ❤@(await L.T("MyWishlist"))
+                                        <i class="bi bi-heart me-2"></i>
+
+                                        @(await L.T("MyWishlist"))
 
                                     </a>
-
                                 </li>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item rounded-3 py-2 text-primary fw-semibold"
+                                           asp-area="Admin"
+                                           asp-controller="Dashboard"
+                                           asp-action="Index">
+
+                                            <i class="bi bi-speedometer2 me-2"></i>
+
+                                            @(await L.T("AdminDashboard"))
+
+                                        </a>
+                                    </li>
+                                }
+
+                                <li><hr class="dropdown-divider"></li>
+
                                 <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-link nav-link">Logout</button>
+
+                                    <form asp-controller="Account"
+                                          asp-action="Logout"
+                                          method="post">
+
+                                        <button type="submit"
+                                                class="dropdown-item rounded-3 py-2 text-danger">
+
+                                            <i class="bi bi-box-arrow-right me-2"></i>
+
+                                            @(await L.T("Logout"))
+
+                                        </button>
+
                                     </form>
 
                                 </li>
+
                             </ul>
+
                         </li>
                     }
 
@@ -219,16 +269,14 @@
                     <h4>ECommerce</h4>
 
                     <p>
-                        Modern shopping experience
-                        built with ASP.NET Core.
+                        @(await L.T("FooterDescription"))
                     </p>
-
                 </div>
 
                 <div class="col-md-6 text-md-end">
 
                     <p>
-                        © 2026 All Rights Reserved
+                        © 2026 @(await L.T("AllRightsReserved"))
                     </p>
 
                 </div>
@@ -240,6 +288,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/common.js"></script>
 
     @await RenderSectionAsync(
         "Scripts",

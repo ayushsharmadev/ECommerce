@@ -23,24 +23,22 @@ public class WishlistController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add(long productId)
+    public async Task<IActionResult> Toggle(long productId, bool isWishlisted)
     {
-        await _apiService.AddToWishlistAsync(productId);
+        if (productId <= 0)
+            return BadRequest();
 
-        var referer = Request.Headers.Referer.ToString();
-        if (!string.IsNullOrEmpty(referer) && Url.IsLocalUrl(referer))
+        if (isWishlisted)
+            await _apiService.RemoveFromWishlistAsync(productId);
+        else
+            await _apiService.AddToWishlistAsync(productId);
+
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
         {
-            return Redirect(referer);
+            return Ok(new { isWishlisted = !isWishlisted });
         }
 
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Remove(long productId)
-    {
-        await _apiService.RemoveFromWishlistAsync(productId);
-        return RedirectToAction(nameof(Index));
-    }
 }

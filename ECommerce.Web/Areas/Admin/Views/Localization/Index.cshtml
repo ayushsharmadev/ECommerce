@@ -1,0 +1,189 @@
+﻿@model List<ECommerce.Web.ViewModels.Admin.AdminTranslationViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h2>
+
+            @(await L.T("Localization"))
+
+        </h2>
+
+        <p class="text-muted">
+
+            @(await L.T("ManageLocalization"))
+
+        </p>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-4">
+
+        <div class="card admin-card">
+
+            <div class="card-body">
+
+                <h5>
+
+                    @(await L.T("Languages"))
+
+                </h5>
+
+                <a asp-controller="Languages"
+                   asp-action="Create"
+                   class="btn btn-primary w-100">
+
+                    @(await L.T("AddLanguage"))
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card admin-card">
+
+            <div class="card-body">
+
+                <h5>
+
+                    @(await L.T("LanguageKeys"))
+
+                </h5>
+
+                <a asp-area="Admin"
+                   asp-controller="Localization"
+                   asp-action="CreateKey"
+                   class="btn btn-primary w-100">
+
+                    @(await L.T("AddKey"))
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card admin-card">
+
+            <div class="card-body">
+
+                <h5>
+
+                    @(await L.T("Translations"))
+
+                </h5>
+
+                <a asp-area="Admin"
+                   asp-controller="Localization"
+                   asp-action="CreateTranslation"
+                   class="btn btn-primary w-100">
+
+                    @(await L.T("AddTranslation"))
+
+                </a>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card admin-card">
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            @(await L.T("Language"))
+                        </th>
+
+                        <th>
+                            @(await L.T("KeyName"))
+                        </th>
+
+                        <th>
+                            @(await L.T("TranslationValue"))
+                        </th>
+
+                        <th>
+                            @(await L.T("Actions"))
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                @item.LanguageName
+                            </td>
+
+                            <td>
+                                @item.KeyName
+                            </td>
+
+                            <td>
+                                @item.Value
+                            </td>
+
+                            <td>
+
+                                <a asp-area="Admin"
+                                   asp-controller="Localization"
+                                   asp-action="EditTranslation"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-primary">
+
+                                    @(await L.T("Edit"))
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

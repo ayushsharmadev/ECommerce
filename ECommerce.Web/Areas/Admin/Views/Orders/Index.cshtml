@@ -1,0 +1,94 @@
+﻿@model List<ECommerce.Web.ViewModels.Admin.AdminOrderViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h2>
+            @(await L.T("Orders"))
+        </h2>
+
+        <p class="text-muted">
+            @(await L.T("ManageOrders"))
+        </p>
+
+    </div>
+
+</div>
+
+<div class="card admin-card">
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>@(await L.T("Email"))</th>
+                        <th>@(await L.T("Price"))</th>
+                        <th>@(await L.T("Status"))</th>
+                        <th>@(await L.T("Date"))</th>
+                        <th>@(await L.T("Actions"))</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                #@item.Id
+                            </td>
+
+                            <td>
+                                @item.CustomerEmail
+                            </td>
+
+                            <td>
+                                ₹@item.TotalAmount.ToString("N2")
+                            </td>
+
+                            <td>
+                                @item.Status                          
+                            </td>
+
+                            <td>
+                                @item.CreatedAtUtc.ToString("dd MMM yyyy")
+                            </td>
+
+
+                            <td>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-dark btn-sm">
+
+                                    @(await L.T("ViewOrder"))
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

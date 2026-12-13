@@ -1,64 +1,100 @@
 ﻿@model List<ECommerce.Web.ViewModels.Wishlist.WishlistItemViewModel>
-
 @inject ECommerce.Web.Services.LocalizationService L
 
 @{
     ViewData["Title"] = await L.T("MyWishlist");
 }
 
-<section class="wishlist-page">
-
+<section class="wishlist-page py-5">
     <div class="container">
-
-        <h1 class="mb-5">
-            @(await L.T("MyWishlist"))
-        </h1>
-
-        <div class="row g-4">
-
-            @foreach (var item in Model)
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fw-bold mb-0">@(await L.T("MyWishlist"))</h1>
+            @if (Model is { Count: > 0 })
             {
-                <div class="col-lg-3">
-
-                    <div class="product-card">
-
-                        <img src="@item.ImageUrl"
-                             alt="@item.ProductName"
-                             class="product-image" />
-
-                        <div class="product-content">
-
-                            <h5>
-                                @item.ProductName
-                            </h5>
-
-                            <h4>
-                                ₹@item.Price
-                            </h4>
-
-                            <form asp-action="Remove"
-                                  method="post">
-
-                                <input type="hidden"
-                                       name="productId"
-                                       value="@item.ProductId" />
-
-                                <button type="submit" class="btn btn-danger">
-                                    @(await L.T("Remove"))
-                                </button>
-
-                            </form>
-
-                        </div>
-
-                    </div>
-
-                </div>
+                <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">
+                    @Model.Count @(Model.Count == 1 ? "Item" : "Items")
+                </span>
             }
-
         </div>
 
-    </div>
+        @if (Model is not { Count: > 0 })
+        {
+            <div class="wishlist-empty-card text-center mx-auto my-5">
+                <div class="wishlist-empty-icon mb-3">🤍</div>
+                <h3 class="fw-bold mb-2">Your wishlist is empty</h3>
+                <p class="text-muted mb-4">
+                    Save items you love here so you can easily find and buy them later.
+                </p>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold">
+                    @(await L.T("ContinueShopping"))
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model)
+                {
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="product-card h-100 d-flex flex-column">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="text-decoration-none">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl"
+                                         alt="@item.ProductName"
+                                         class="product-image"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="product-placeholder">
+                                        @(string.IsNullOrWhiteSpace(item.ProductName) ? "?" : item.ProductName[0].ToString().ToUpper())
+                                    </div>
+                                }
+                            </a>
 
+                            <div class="product-content d-flex flex-column flex-grow-1">
+                                <h5 class="fw-bold text-dark mb-2">@item.ProductName</h5>
+                                <h4 class="text-primary fw-bold mb-4">₹@item.Price.ToString("N0")</h4>
+
+                                <div class="mt-auto d-flex gap-2">
+                                    <a asp-controller="Products"
+                                       asp-action="Details"
+                                       asp-route-id="@item.ProductId"
+                                       class="btn btn-primary flex-grow-1">
+                                        @(await L.T("ViewDetails"))
+                                    </a>
+
+                                    <form asp-controller="Wishlist"
+                                          asp-action="Toggle"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="productId"
+                                               value="@item.ProductId" />
+
+                                        <input type="hidden"
+                                               name="isWishlisted"
+                                               value="true" />
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger"
+                                                title="@(await L.T("Remove"))">
+
+                                            🗑
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
 </section>
-  

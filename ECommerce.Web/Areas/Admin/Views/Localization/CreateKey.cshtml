@@ -1,0 +1,52 @@
+﻿@model ECommerce.Web.ViewModels.Admin.CreateLanguageKeyViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<form method="post">
+
+    <div class="card admin-card">
+
+        <div class="card-body">
+
+            <div class="mb-3">
+
+                <label>
+
+                    @(await L.T("KeyName"))
+
+                </label>
+
+                <input asp-for="Name"
+                       class="form-control" />
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>
+
+                    @(await L.T("Description"))
+
+                </label>
+
+                <textarea asp-for="Description"
+                          class="form-control">
+                </textarea>
+
+            </div>
+
+            <button class="btn btn-primary">
+
+                @(await L.T("Save"))
+
+            </button>
+
+        </div>
+
+    </div>
+
+</form>

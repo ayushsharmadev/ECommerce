@@ -57,10 +57,12 @@ public class AccountController : Controller
         Response.Cookies.Append("refresh_token", result.RefreshToken, cookieOptions);
 
         var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.Email, result.Email),
-            new Claim(ClaimTypes.Name, result.Email)
-        };
+         {
+             new Claim(ClaimTypes.Email, result.Email),
+             new Claim(ClaimTypes.Name, result.Email),
+             new Claim(ClaimTypes.Role, result.Role)
+         };
+
 
         var identity = new ClaimsIdentity(
             claims,
@@ -72,7 +74,17 @@ public class AccountController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal);
 
-        return RedirectToAction("Index", "Home");
+        if (result.Role == "Admin")
+        {
+            return RedirectToAction(
+                "Index",
+                "Dashboard",
+                new { area = "Admin" });
+        }
+
+        return RedirectToAction(
+            "Index",
+            "Home");
     }
 
     [AllowAnonymous]

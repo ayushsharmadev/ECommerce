@@ -1,0 +1,174 @@
+﻿@model IEnumerable<ECommerce.Web.Areas.Admin.ViewModels.Products.AdminProductListViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<a asp-area="Admin"
+   asp-controller="Products"
+   asp-action="Create"
+   class="btn btn-primary">
+
+    <i class="bi bi-plus-circle"></i>
+
+    @(await L.T("AddProduct"))
+
+</a>
+
+<table class="table table-striped">
+
+    <thead>
+
+        <tr>
+
+            <th>@(await L.T("ProductName"))</th>
+
+            <th>@(await L.T("Category"))</th>
+
+            <th>@(await L.T("Price"))</th>
+
+            <th>@(await L.T("Stock"))</th>
+
+            <th>@(await L.T("Status"))</th>
+
+            <th>@(await L.T("Actions"))</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+
+                    <td>
+
+                        <div class="product-cell">
+
+                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl)
+                                 ? "/images/no-image.png"
+                                 : item.ImageUrl)"
+                                 class="product-thumb" />
+
+                            <div>
+
+                                <div class="product-name">
+
+                                    @item.Name
+
+                                </div>
+
+                                <small class="text-muted">
+
+                                    SKU: @item.SKU
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        @item.CategoryName
+
+                    </td>
+
+                    <td>
+
+                        ₹@item.Price.ToString("N0")
+
+                    </td>
+
+                    <td>
+
+                        @if (item.StockQuantity > 20)
+                        {
+                            <span class="badge bg-success">
+
+                                In Stock
+
+                            </span>
+                        }
+                        else if (item.StockQuantity > 0)
+                        {
+                            <span class="badge bg-warning">
+
+                                Low Stock
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">
+
+                                Out Of Stock
+
+                            </span>
+                        }
+
+                    </td>
+
+                <td>
+
+                    @if (item.IsFeatured)
+                    {
+                        <span class="badge bg-primary">
+                            Featured
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+                            Normal
+                        </span>
+                    }
+
+                </td>
+
+                <td>
+
+                    <div class="d-flex gap-2">
+
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id"
+                           class="btn btn-outline-primary btn-sm">
+
+                            <i class="bi bi-pencil"></i>
+
+                        </a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@item.Id"
+                              method="post"
+                              class="m-0">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Delete this product?')">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </td>
+
+                </tr>
+            }
+
+
+    </tbody>
+
+</table>

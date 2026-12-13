@@ -52,18 +52,11 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet("{id:long}/details")]
-    public async Task<IActionResult>
-    GetDetails(long id)
+    public async Task<IActionResult>GetDetails(long id)
     {
-        var userId = long.Parse(
-            User.FindFirstValue(
-                ClaimTypes.NameIdentifier)!);
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        var order =
-            await _orderService
-                .GetOrderDetailsAsync(
-                    userId,
-                    id);
+        var order = await _orderService.GetOrderDetailsAsync(userId, id);
 
         if (order == null)
             return NotFound();

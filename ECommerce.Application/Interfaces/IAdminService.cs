@@ -4,5 +4,37 @@ namespace ECommerce.Application.Interfaces;
 
 public interface IAdminService
 {
-    Task<DashboardDto> GetDashboardAsync();
+    Task<AdminDashboardDto> GetDashboardAsync();
+
+    Task<PagedResultDto<AdminProductListDto>> GetProductsAsync(AdminProductFilterDto filter);
+
+    Task CreateProductAsync(CreateProductDto dto);
+
+    Task<AdminProductListDto?> GetProductAsync(long id);
+
+    Task UpdateProductAsync(long id, CreateProductDto dto);
+
+    Task DeleteProductAsync(long id);
+
+    Task<List<AdminTranslationDto>>GetTranslationsAsync();
+
+    Task<List<AdminLanguageKeyDto>> GetLanguageKeysAsync();
+
+    Task CreateLanguageKeyAsync(CreateLanguageKeyDto dto);
+
+    Task<List<AdminCategoryDto>> GetCategoriesAsync();
+
+    Task CreateCategoryAsync(CreateCategoryDto dto);
+
+    Task<List<AdminOrderDto>> GetOrdersAsync();
+
+    Task<List<AdminUserDto>> GetUsersAsync();
+
+    Task UpdateOrderStatusAsync(long orderId, string status, string? reason);
+
+    Task ToggleUserStatusAsync(long userId);
+
+    Task<bool> ToggleAdminRoleAsync(long targetUserId, long currentAdminId);
+
+    Task<AdminOrderDetailsDto?> GetOrderDetailsAsync(long orderId);
 }

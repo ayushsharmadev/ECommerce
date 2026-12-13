@@ -13,6 +13,5 @@ public class OrderItemDetailDto
 
     public decimal UnitPrice { get; set; }
 
-    public decimal TotalPrice =>
-        Quantity * UnitPrice;
+    public decimal TotalPrice =>  Quantity * UnitPrice;
 }

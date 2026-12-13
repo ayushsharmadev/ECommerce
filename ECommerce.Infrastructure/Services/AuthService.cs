@@ -128,11 +128,9 @@ public class AuthService : IAuthService
         return new AuthResponseDto
         {
             Email = user.Email,
-            Token = _jwtTokenService.GenerateToken(
-    user.Id,
-    user.Email,
-    role),
-            RefreshToken = refreshToken
+            Token = _jwtTokenService.GenerateToken(user.Id, user.Email, role),
+            RefreshToken = refreshToken,
+            Role = role,
         };
 
     }

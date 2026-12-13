@@ -116,22 +116,31 @@
                     <div class="card w-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative product-card transition-all d-flex flex-column" style="transition: transform 0.25s ease, box-shadow 0.25s ease;">
 
                         <form asp-controller="Wishlist"
-                              asp-action="Add"
-                              method="post">
+                              asp-action="Toggle"
+                              method="post"
+                              class="wishlist-ajax-form"
+                              data-product-id="@product.Id"
+                              data-wishlisted="@product.IsWishlisted.ToString().ToLower()">
+
+                            @Html.AntiForgeryToken()
 
                             <input type="hidden"
                                    name="productId"
                                    value="@product.Id" />
 
+                            <input type="hidden"
+                                   name="isWishlisted"
+                                   value="@product.IsWishlisted.ToString().ToLower()" />
+
                             <button type="submit"
-                                    class="wishlist-heart-btn">
+                                    class="wishlist-heart-btn @(product.IsWishlisted ? "active" : "")">
 
                                 ❤
 
                             </button>
 
                         </form>
-
+                   
                         <!-- Category Badge -->
                         <span class="badge position-absolute top-0 start-0 m-3 z-1 shadow-sm px-2.5 py-2 rounded-3 text-dark"
                               style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.4);">

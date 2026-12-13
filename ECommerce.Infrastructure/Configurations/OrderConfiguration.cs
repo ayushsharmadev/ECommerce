@@ -20,8 +20,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
             .HasPrecision(18, 2);
 
         builder.HasOne(x => x.User)
-            .WithMany()
+            .WithMany(x => x.Orders) 
             .HasForeignKey(x => x.UserId);
+            
 
         builder.HasIndex(x => x.UserId);
 

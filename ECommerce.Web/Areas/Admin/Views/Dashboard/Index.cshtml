@@ -1,0 +1,160 @@
+﻿@model ECommerce.Web.Areas.Admin.ViewModels.AdminDashboardViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+@{
+    ViewData["Title"] = await L.T("AdminDashboard");
+}
+
+<div class="container-fluid py-4">
+
+    <h1 class="mb-4">
+        @(await L.T("AdminDashboard"))
+    </h1>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>@(await L.T("TotalProducts"))</h6>
+                    <h2>@Model.TotalProducts</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>@(await L.T("TotalCategories"))</h6>
+                    <h2>@Model.TotalCategories</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>@(await L.T("TotalUsers"))</h6>
+                    <h2>@Model.TotalUsers</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>@(await L.T("TotalOrders"))</h6>
+                    <h2>@Model.TotalOrders</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row mt-4">
+
+        <div class="col-12">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h5>
+                        @(await L.T("TotalRevenue"))
+                    </h5>
+
+                    <h2 class="text-success">
+                        ₹@Model.TotalRevenue.ToString("N2")
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row mt-4">
+
+    <div class="col-12">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body">
+
+                <h5>
+
+                    Recent Orders
+
+                </h5>
+
+                <table class="table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Order</th>
+
+                            <th>Email</th>
+
+                            <th>Total</th>
+
+                            <th>Date</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    #@order.Id
+
+                                </td>
+
+                                <td>
+
+                                    @order.CustomerEmail
+
+                                </td>
+
+                                <td>
+
+                                    ₹@order.TotalAmount
+
+                                </td>
+
+                                <td>
+
+                                    @order.CreatedAtUtc.ToString("dd MMM yyyy")
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

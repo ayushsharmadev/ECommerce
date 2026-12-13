@@ -1,0 +1,154 @@
+﻿@model List<ECommerce.Web.ViewModels.Admin.AdminUserViewModel>
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h2>
+            @(await L.T("Users"))
+        </h2>
+
+        <p class="text-muted">
+            @(await L.T("ManageUsers"))
+        </p>
+
+    </div>
+
+</div>
+
+<div class="card admin-card">
+
+    <div class="card-body">
+
+        <table class="table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Id</th>
+
+                    <th>@(await L.T("Email"))</th>
+
+                    <th>@(await L.T("Orders"))</th>
+
+                    <th>@(await L.T("Addresses"))</th>
+
+                    <th>@(await L.T("Status"))</th>
+
+                    <th>@(await L.T("Role"))</th>
+
+                    <th>@(await L.T("Actions"))</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>
+                            @item.Id
+                        </td>
+
+                        <td>
+                            @item.Email
+                        </td>
+
+                        <td>
+                            @item.OrderCount
+                        </td>
+
+                        <td>
+                            @item.AddressCount
+                        </td>
+                        <td>
+
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">
+
+                                    @(await L.T("Active"))
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+
+                                    @(await L.T("Inactive"))
+
+                                </span>
+                            }
+
+                        </td>
+                        <td>
+
+                            @if (item.IsAdmin)
+                            {
+                                <span class="badge bg-primary">
+
+                                    @(await L.T("Admin"))
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+
+                                    @(await L.T("Customer"))
+
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+                            <form asp-action="ToggleStatus"
+                                  method="post"
+                                  class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-warning btn-sm">
+                                    @(await L.T("ToggleStatus"))
+                                </button>
+                            </form>
+
+                            <form asp-action="MakeAdmin"
+                                  method="post"
+                                  class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+
+                                @if (item.IsAdmin)
+                                {
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        @(await L.T("RemoveAdmin"))
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        @(await L.T("MakeAdmin"))
+                                    </button>
+                                }
+                            </form>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

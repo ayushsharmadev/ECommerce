@@ -52,7 +52,7 @@ namespace ECommerce.Infrastructure.Services
 
             message.To.Add(to);
 
-            await smtpClient.SendMailAsync(message);
+            //await smtpClient.SendMailAsync(message);
         }
     }
     }

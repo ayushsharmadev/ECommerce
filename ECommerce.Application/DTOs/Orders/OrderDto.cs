@@ -15,4 +15,6 @@ public class OrderDto
     public string? ImageUrl { get; set; }
 
     public int ItemCount { get; set; }
+
+    public string? StatusReason { get; set; }   
 }

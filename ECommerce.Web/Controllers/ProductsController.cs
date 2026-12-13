@@ -41,6 +41,21 @@ public class ProductsController : Controller
         ViewBag.MaxPrice = maxPrice;
         ViewBag.SortBy = sortBy;
 
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var wishlist = await _apiService.GetWishlistAsync();
+
+            var wishlistedIds = wishlist
+                .Select(x => x.ProductId)
+                .ToHashSet();
+
+            foreach (var product in response?.Items ?? [])
+            {
+                product.IsWishlisted = wishlistedIds.Contains(product.Id);
+            }
+        }
+
+
         return View(response?.Items ?? []);
     }
 
@@ -51,6 +66,13 @@ public class ProductsController : Controller
         if (product == null)
         {
             return NotFound();
+        }
+
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var wishlist = await _apiService.GetWishlistAsync();
+
+            product.IsWishlisted = wishlist.Any(x => x.ProductId == product.Id);
         }
 
         return View(product);

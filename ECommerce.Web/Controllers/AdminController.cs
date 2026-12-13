@@ -37,4 +37,5 @@ public class AdminController : Controller
         await _apiService.CreateLanguageAsync(model);
         return RedirectToAction(nameof(Languages));
     }
+
 }

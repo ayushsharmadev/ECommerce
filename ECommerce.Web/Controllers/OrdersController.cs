@@ -24,8 +24,7 @@ public class OrdersController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var order =
-            await _apiService.GetOrderByIdAsync(id);
+        var order = await _apiService.GetOrderByIdAsync(id);
 
         if (order == null)
         {

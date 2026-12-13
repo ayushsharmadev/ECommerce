@@ -31,3 +31,28 @@
     .nav-link:hover {
         color: #60a5fa !important;
     }
+
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient( 135deg, #2563EB, #7C3AED);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+}
+
+.user-dropdown {
+    min-width: 280px;
+}
+
+    .user-dropdown .dropdown-item {
+        transition: .2s;
+    }
+
+        .user-dropdown .dropdown-item:hover {
+            background: #F1F5F9;
+        }

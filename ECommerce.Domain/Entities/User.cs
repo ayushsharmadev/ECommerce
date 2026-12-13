@@ -17,8 +17,7 @@ public class User : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public ICollection<UserRole> UserRoles { get; set; }
-        = new List<UserRole>();
+    public ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 
     public string? RefreshToken { get; set; }
 
@@ -46,21 +45,11 @@ public class User : BaseEntity
 
     public string? ProfileImageUrl { get; set; }
 
-    public ICollection<UserAddress> Addresses
-    {
-        get;
-        set;
-    } = new List<UserAddress>();
+    public ICollection<UserAddress> Addresses {get; set; } = new List<UserAddress>();
 
-    public ICollection<WishlistItem>
-    WishlistItems
-    {
-        get;
-        set;
-    }
-=
-new List<WishlistItem>();
+    public ICollection<WishlistItem>  WishlistItems{ get; set;  } = new List<WishlistItem>();
 
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
 
     public long? LanguageId { get; set; }
 

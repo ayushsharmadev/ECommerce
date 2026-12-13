@@ -20,20 +20,12 @@ public class ProductViewModel
 
     public bool IsFeatured { get; set; }
 
-    public List<ProductImageViewModel> Images
-    {
-        get;
-        set;
-    } = [];
+    public List<ProductImageViewModel> Images { get; set;} = [];
 
     public decimal? OriginalPrice { get; set; }
 
-    public int DiscountPercentage =>
-        OriginalPrice.HasValue &&
-        OriginalPrice > Price
-        ?
-        (int)Math.Round(
-            ((OriginalPrice.Value - Price)
-            / OriginalPrice.Value) * 100)
-        : 0;
+    public int DiscountPercentage => OriginalPrice.HasValue && OriginalPrice > Price
+        ? (int)Math.Round(((OriginalPrice.Value - Price) / OriginalPrice.Value) * 100) : 0;
+
+    public bool IsWishlisted { get; set; }
 }

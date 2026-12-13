@@ -1,0 +1,228 @@
+﻿@model ECommerce.Web.ViewModels.Admin.AdminCreateProductViewModel
+
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h1 class="page-title">
+
+            @(await L.T("CreateProduct"))
+
+        </h1>
+
+        <p class="page-subtitle">
+
+            Add a new product to your catalog.
+
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-dark">
+
+        ← @(await L.T("BackToProducts"))
+
+    </a>
+
+</div>
+
+<form method="post"
+      enctype="multipart/form-data">
+
+
+    <div class="mb-3">
+
+        <label class="form-label">
+
+            @(await L.T("Category"))
+
+        </label>
+
+        <select asp-for="CategoryId"
+                class="form-select admin-input">
+
+            <option value="">
+
+                Select Category
+
+            </option>
+
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id">
+
+                    @category.Name
+
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card admin-card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="admin-section-title">
+
+                        @(await L.T("ProductInformation"))
+
+                    </h5>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            @(await L.T("ProductName"))
+
+                        </label>
+
+                        <input asp-for="Name"
+                               class="form-control admin-input" />
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            @(await L.T("Description"))
+
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  rows="5"
+                                  class="form-control admin-input">
+                        </textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            @(await L.T("Sku"))
+
+                        </label>
+
+                        <input asp-for="SKU"
+                               class="form-control admin-input" />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card admin-card mt-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="admin-section-title">
+
+                        @(await L.T("UploadImage"))
+
+                    </h5>
+
+                    <input asp-for="PrimaryImage"
+                           type="file"
+                           class="form-control admin-input" />
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card admin-card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="admin-section-title">
+
+                        @(await L.T("PricingInventory"))
+
+                    </h5>
+
+                    <div class="mb-3">
+
+                        <label>
+
+                            @(await L.T("Price"))
+
+                        </label>
+
+                        <input asp-for="Price"
+                               class="form-control admin-input" />
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>
+
+                            @(await L.T("Stock"))
+
+                        </label>
+
+                        <input asp-for="StockQuantity"
+                               class="form-control admin-input" />
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>
+
+                            @(await L.T("DiscountPercentage"))
+
+                        </label>
+
+                        <input asp-for="DiscountPercentage"
+                               class="form-control admin-input" />
+
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+
+                        <input asp-for="IsFeatured"
+                               class="form-check-input" />
+
+                        <label class="form-check-label">
+
+                            @(await L.T("FeaturedProduct"))
+
+                        </label>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+
+                        @(await L.T("Save"))
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>

@@ -1,0 +1,39 @@
+﻿@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h2>
+
+            @(await L.T("Currencies"))
+
+        </h2>
+
+        <p class="text-muted">
+
+            @(await L.T("ManageCurrencies"))
+
+        </p>
+
+    </div>
+
+</div>
+
+<div class="card admin-card">
+
+    <div class="card-body">
+
+        <div class="text-center py-5">
+
+            @(await L.T("NoDataFound"))
+
+        </div>
+
+    </div>
+
+</div>

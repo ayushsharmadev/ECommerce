@@ -84,38 +84,32 @@ public class OrderService : IOrderService
             .FirstOrDefaultAsync();
     }
 
-    public async Task<OrderDetailDto?> GetOrderDetailsAsync(
-    long userId,
-    long orderId)
+    public async Task<OrderDetailDto?> GetOrderDetailsAsync(long userId, long orderId)
     {
         return await _context.Orders
-            .Where(x =>
-                x.Id == orderId &&
-                x.UserId == userId)
+            .Where(x => x.Id == orderId && x.UserId == userId)
             .Select(x => new OrderDetailDto
             {
                 Id = x.Id,
                 TotalAmount = x.TotalAmount,
                 Status = x.Status,
+                StatusReason = x.StatusReason,
+                CreatedAtUtc = x.CreatedAtUtc,
                 Items = x.OrderItems
-.Select(i => new OrderItemDetailDto
-{
-    ProductId = i.ProductId,
-
-    ProductName = i.Product.Name,
-
-    Quantity = i.Quantity,
-
-    UnitPrice = i.UnitPrice,
-
-    ImageUrl =
-        i.Product.ProductImages
-        .OrderBy(p => p.DisplayOrder)
-        .Select(p => p.ImageUrl)
-        .FirstOrDefault()
-})
-.ToList()
+                    .Select(i => new OrderItemDetailDto
+                    {
+                        ProductId = i.ProductId,
+                        ProductName = i.Product.Name,
+                        Quantity = i.Quantity,
+                        UnitPrice = i.UnitPrice,
+                        ImageUrl = i.Product.ProductImages
+                            .OrderBy(p => p.DisplayOrder)
+                            .Select(p => p.ImageUrl)
+                            .FirstOrDefault()
+                    })
+                    .ToList()
             })
             .FirstOrDefaultAsync();
     }
+
 }

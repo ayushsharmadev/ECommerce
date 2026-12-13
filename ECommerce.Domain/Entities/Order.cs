@@ -22,4 +22,13 @@ public class Order : BaseEntity
     public long? ShippingAddressId { get; set; }
 
     public UserAddress? ShippingAddress { get; set; }
+
+    public string? StatusReason { get; set; }
+
+    public DateTime? StatusUpdatedAtUtc { get; set; }
+
+    public DateTime? ExpectedDeliveryDate { get; set; }
+
+    public DateTime? DeliveredAtUtc { get; set; }
+
 }

@@ -1,30 +1,179 @@
-﻿using ECommerce.Application.Interfaces;
+﻿using ECommerce.Application.DTOs.Admin;
+using ECommerce.Application.DTOs.Orders;
+using ECommerce.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace ECommerce.Api.Controllers;
 
-[Authorize(Roles = "Admin")]
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/admin")]
+[Authorize(Roles = "Admin")]
 public class AdminController : ControllerBase
 {
-    private readonly IAdminService _adminService;
+    private readonly IAdminService _service;
 
-    public AdminController(
-        IAdminService adminService)
+    public AdminController(IAdminService service)
     {
-        _adminService = adminService;
+        _service = service;
     }
 
     [HttpGet("dashboard")]
-    public async Task<IActionResult>
-        Dashboard()
+    public async Task<IActionResult> Dashboard()
     {
-        var dashboard =
-            await _adminService
-                .GetDashboardAsync();
+        return Ok(await _service.GetDashboardAsync());
+    }
 
-        return Ok(dashboard);
+    [HttpGet("products")]
+    public async Task<IActionResult> Products(
+        [FromQuery] AdminProductFilterDto filter)
+    {
+        return Ok(await _service.GetProductsAsync(filter));
+    }
+
+    [HttpPost("products")]
+    public async Task<IActionResult> CreateProduct(
+        [FromBody] CreateProductDto dto)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        await _service.CreateProductAsync(dto);
+
+        return Ok();
+    }
+
+    [HttpGet("products/{id:long}")]
+    public async Task<IActionResult> GetProduct(long id)
+    {
+        var product = await _service.GetProductAsync(id);
+
+        if (product == null)
+            return NotFound();
+
+        return Ok(product);
+    }
+
+    [HttpPut("products/{id:long}")]
+    public async Task<IActionResult> UpdateProduct(
+        long id,
+        [FromBody] CreateProductDto dto)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        await _service.UpdateProductAsync(id, dto);
+
+        return NoContent();
+    }
+
+    [HttpDelete("products/{id:long}")]
+    public async Task<IActionResult> DeleteProduct(long id)
+    {
+        await _service.DeleteProductAsync(id);
+
+        return NoContent();
+    }
+
+    [HttpGet("translations")]
+    public async Task<IActionResult> GetTranslations()
+    {
+        return Ok(await _service.GetTranslationsAsync());
+    }
+
+    [HttpGet("languagekeys")]
+    public async Task<IActionResult> LanguageKeys()
+    {
+        return Ok(await _service.GetLanguageKeysAsync());
+    }
+
+    [HttpPost("languagekeys")]
+    public async Task<IActionResult> CreateLanguageKey(
+        [FromBody] CreateLanguageKeyDto dto)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        await _service.CreateLanguageKeyAsync(dto);
+
+        return Ok();
+    }
+
+    [HttpGet("categories")]
+    public async Task<IActionResult> Categories()
+    {
+        return Ok(await _service.GetCategoriesAsync());
+    }
+
+    [HttpPost("categories")]
+    public async Task<IActionResult> CreateCategory(
+        [FromBody] CreateCategoryDto dto)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        await _service.CreateCategoryAsync(dto);
+
+        return Ok();
+    }
+
+    [HttpGet("orders")]
+    public async Task<IActionResult> Orders()
+    {
+        return Ok(await _service.GetOrdersAsync());
+    }
+
+    [HttpPut("orders/{id:long}/status")]
+    public async Task<IActionResult> UpdateOrderStatus(long id, AdminUpdateOrderStatusDto dto)
+    {
+        await _service.UpdateOrderStatusAsync(id, dto.Status, dto.Reason);
+
+        return NoContent();
+    }
+
+    [HttpGet("users")]
+    public async Task<IActionResult> Users()
+    {
+        return Ok(await _service.GetUsersAsync());
+    }
+
+    [HttpPost("users/{id:long}/toggle-status")]
+    public async Task<IActionResult> ToggleStatus(long id)
+    {
+        await _service.ToggleUserStatusAsync(id);
+
+        return NoContent();
+    }
+
+    [HttpPost("users/{id:long}/make-admin")]
+    public async Task<IActionResult> MakeAdmin(long id)
+    {
+        var userIdClaim =
+            User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!long.TryParse(userIdClaim, out var currentAdminId))
+            return Unauthorized();
+
+        var result =
+            await _service.ToggleAdminRoleAsync(
+                id,
+                currentAdminId);
+
+        if (!result)
+            return BadRequest("Action not allowed.");
+
+        return NoContent();
+    }
+
+    [HttpGet("orders/{id}")]
+    public async Task<IActionResult>GetOrderDetails(long id)
+    {
+        var order = await _service.GetOrderDetailsAsync(id);
+
+        if (order == null)
+            return NotFound();
+
+        return Ok(order);
     }
 }

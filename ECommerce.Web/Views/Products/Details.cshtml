@@ -197,18 +197,24 @@
 
                     </form>
                     <form asp-controller="Wishlist"
-                          asp-action="Add"
+                          asp-action="Toggle"
                           method="post"
-                          class="mt-3">
+                          class="wishlist-ajax-form mt-3"
+                          data-product-id="@Model.Id"
+                          data-wishlisted="@Model.IsWishlisted.ToString().ToLower()">
+
+                        @Html.AntiForgeryToken()
 
                         <input type="hidden"
                                name="productId"
                                value="@Model.Id" />
 
                         <button type="submit"
-                                class="btn btn-outline-danger btn-lg w-100">
+                                class="btn @(Model.IsWishlisted ? "btn-danger" : "btn-outline-danger") btn-lg w-100 wishlist-details-btn">
 
-                            ❤ @(await L.T("AddToWishlist"))
+                            ❤ @(Model.IsWishlisted
+                                        ? "Remove From Wishlist"
+                                        : "Add To Wishlist")
 
                         </button>
 

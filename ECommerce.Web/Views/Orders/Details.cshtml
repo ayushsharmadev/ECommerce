@@ -8,34 +8,160 @@
 
 <section class="container py-5">
 
-    <div class="d-flex justify-content-between align-items-center mb-5">
+    <div class="order-header-card">
 
-        <div>
+        <div class="order-header-left">
 
-            <h1 class="fw-bold">
+            <h1 class="order-title">
                 @(await L.T("Order")) #@Model.Id
             </h1>
 
-            <div class="text-muted">
-                @Model.OrderDate.ToString("dd MMM yyyy")
+            <div class="order-date">
+                @Model.CreatedAtUtc.ToString("dd MMM yyyy")
             </div>
 
         </div>
 
-        <div>
+        <div class="order-header-right">
 
             @if (Model.Status == "Pending")
             {
-                <span class="badge bg-warning text-dark fs-6">
+                <span class="status-pill status-pending">
                     @(await L.T("Pending"))
+                </span>
+            }
+            else if (Model.Status == "Delivered")
+            {
+                <span class="status-pill status-delivered">
+                    @(await L.T("Delivered"))
                 </span>
             }
             else
             {
-                <span class="badge bg-success fs-6">
+                <span class="status-pill status-processing">
                     @(await L.T(Model.Status))
                 </span>
             }
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <h4>
+
+                @(await L.T("OrderTracking"))
+
+            </h4>
+
+            <div class="mb-2">
+
+                @(await L.T("CurrentStatus"))
+
+                :
+
+                <strong>
+
+                    @(await L.T(Model.Status))
+
+                </strong>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.StatusReason))
+            {
+                <div class="alert alert-warning">
+
+                    <strong>
+
+                        @(await L.T("Reason"))
+
+                    </strong>
+
+                    <br />
+
+                    @Model.StatusReason
+
+                </div>
+            }
+
+            @if (Model.ExpectedDeliveryDate.HasValue)
+            {
+                <div>
+
+                    <strong>
+
+                        @(await L.T("ExpectedDelivery"))
+
+                    </strong>
+
+                    :
+
+                    @Model.ExpectedDeliveryDate
+                    .Value
+                    .ToString("dd MMM yyyy")
+
+                </div>
+            }
+
+            @if (Model.Status != "Delivered" && Model.ExpectedDeliveryDate.HasValue)
+            {
+                <div class="text-muted">
+
+                    @(await L.T("ExpectedDelivery"))
+
+                    :
+
+                    @Model.ExpectedDeliveryDate.Value.ToString("dd MMM yyyy")
+
+                </div>
+            }
+
+            <div class="tracking-container">
+
+                <div class="tracking-step">
+
+                    ✓ @(await L.T("OrderPlaced"))
+
+                </div>
+
+                <div class="tracking-step">
+
+                    @(Model.Status == "Processing" ||
+                      Model.Status == "Shipped" ||
+                      Model.Status == "Delivered"
+                        ? "✓"
+                        : "○")
+
+                    @(await L.T("Processing"))
+
+                </div>
+
+                <div class="tracking-step">
+
+                    @(Model.Status == "Shipped" ||
+                      Model.Status == "Delivered"
+                        ? "✓"
+                        : "○")
+
+                    @(await L.T("Shipped"))
+
+                </div>
+
+                <div class="tracking-step">
+
+                    @(Model.Status == "Delivered"
+                        ? "✓"
+                        : "○")
+
+                    @(await L.T("Delivered"))
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -73,35 +199,34 @@
 
             @foreach (var item in Model.Items)
             {
-                <div class="order-product-card">
-                    <div class="col-md-2">
+                <div class="product-row">
 
-                        <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl)
-                             ? "/images/no-image.png"
-                             : item.ImageUrl)"
-                             class="order-product-image" />
+                    <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl)
+                           ? "/images/no-image.png"
+                           : item.ImageUrl)"
+                         class="product-row-image" />
+
+                    <div class="product-row-details">
+
+                        <h5>@item.ProductName</h5>
+
+                        <div class="product-meta-row">
+
+                            <span>
+                                @(await L.T("UnitPrice")):
+                                ₹@item.UnitPrice.ToString("N2")
+                            </span>
+
+                            <span>
+                                @(await L.T("Quantity")):
+                                @item.Quantity
+                            </span>
+
+                        </div>
 
                     </div>
 
-                    <div class="order-product-info">
-
-                        <h4>
-                            @item.ProductName
-                        </h4>
-
-                        <p>
-                            @(await L.T("UnitPrice")):
-                            ₹@item.UnitPrice.ToString("N2")
-                        </p>
-
-                        <p>
-                            @(await L.T("Quantity")):
-                            @item.Quantity
-                        </p>
-
-                    </div>
-
-                    <div class="order-product-total">
+                    <div class="product-row-price">
 
                         ₹@item.TotalPrice.ToString("N2")
 

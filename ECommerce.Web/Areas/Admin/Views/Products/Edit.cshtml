@@ -1,0 +1,101 @@
+﻿@model ECommerce.Web.ViewModels.Admin.AdminEditProductViewModel
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Product";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2>
+            @(await L.T("EditProduct"))
+        </h2>
+
+        <p class="text-muted">
+            @(await L.T("UpdateProductInformation"))
+        </p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @* Ensure your ViewModel has an Id property to identify the product *@
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ImageUrl" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Name" class="form-label">@(await L.T("ProductName"))</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="SKU" class="form-label">@(await L.T("Sku"))</label>
+                    <input asp-for="SKU" class="form-control" />
+                    <span asp-validation-for="SKU" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Price" class="form-label"> @(await L.T("Price"))</label>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="StockQuantity" class="form-label">@(await L.T("StockQuantity"))</label>
+                    <input asp-for="StockQuantity" class="form-control" type="number" />
+                    <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label asp-for="Description" class="form-label">@(await L.T("Description")) </label>
+                    <textarea asp-for="Description" rows="5" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CategoryId" class="form-label"> @(await L.T("Category"))</label>
+                    <select asp-for="CategoryId"
+                            asp-items="@(new SelectList(Model.Categories, "Id", "Name"))"
+                            class="form-select">
+                        <option value="">@(await L.T("SelectCategory"))</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3 d-flex align-items-center">
+                    <div class="form-check mt-3">
+                        <input asp-for="IsFeatured" class="form-check-input" />
+                        <label asp-for="IsFeatured" class="form-check-label">@(await L.T("FeaturedProduct"))</label>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="col-12 mb-3">
+                        <label class="form-label d-block">@(await L.T("CurrentImage"))</label>
+                        <img src="@Model.ImageUrl" width="150" class="rounded shadow-sm" alt="Current Product Image" />
+                    </div>
+                }
+
+                <div class="col-12 mb-3">
+                    <label asp-for="PrimaryImage" class="form-label"> @(await L.T("ChangeProductImage"))</label>
+                    <input asp-for="PrimaryImage" class="form-control" type="file" accept="image/*" />
+                    <span asp-validation-for="PrimaryImage" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@(await L.T("SaveChanges"))</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">@(await L.T("Cancel"))</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

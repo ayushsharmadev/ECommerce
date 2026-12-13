@@ -1,0 +1,122 @@
+﻿@model IEnumerable<ECommerce.Web.ViewModels.Admin.AdminCategoryViewModel>
+@inject ECommerce.Web.Services.LocalizationService L
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-page-header">
+
+    <div>
+
+        <h2>
+
+            @(await L.T("Categories"))
+
+        </h2>
+
+        <p class="text-muted">
+
+            @(await L.T("ManageCategories"))
+
+        </p>
+
+    </div>
+
+    <a asp-action="Create"
+       class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        @(await L.T("CreateCategory"))
+
+    </a>
+
+</div>
+
+<div class="card admin-card">
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+
+                            @(await L.T("Category"))
+
+                        </th>
+
+                        <th>
+
+                            Slug
+
+                        </th>
+
+                        <th>
+
+                            @(await L.T("CategoryStatus"))
+
+                        </th>
+
+                        <th>
+
+                            @(await L.T("Actions"))
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Slug</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">@(await L.T("Active"))</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@(await L.T("Inactive"))</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                @(await L.T("NoDataFound"))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

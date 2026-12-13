@@ -10,5 +10,13 @@ public class OrderDetailsViewModel
 
     public string Status { get; set; } = string.Empty;
 
+    public string? StatusReason { get; set; }
+
     public List<OrderItemViewModel> Items { get; set; } = [];
+
+    public DateTime? StatusUpdatedAtUtc { get; set; }
+
+    public DateTime? ExpectedDeliveryDate { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; }
 }

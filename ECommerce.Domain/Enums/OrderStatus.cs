@@ -10,6 +10,7 @@ public enum OrderStatus
     Processing = 2,
     Shipped = 3,
     Delivered = 4,
-    Cancelled = 5,
-    Refunded = 6
+    Delayed = 5,
+    Cancelled = 6,
+    Refunded = 7,
 }

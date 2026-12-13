@@ -7,15 +7,25 @@
 }
 
 <div class="container py-5">
+    <div class="product-toolbar">
 
-    <div class="d-flex justify-content-between mb-4">
+        <div class="search-box">
 
-        <h1>@(await L.T("Languages"))</h1>
+            <i class="bi bi-search"></i>
 
-        <a asp-action="CreateLanguage"
+            <input id="productSearch"
+                   type="text"
+                   placeholder="Search products..."
+                   class="form-control" />
+
+        </div>
+
+        <a asp-action="Create"
            class="btn btn-primary">
 
-            @(await L.T("AddLanguage"))
+            <i class="bi bi-plus-circle"></i>
+
+            @(await L.T("AddProduct"))
 
         </a>
 
