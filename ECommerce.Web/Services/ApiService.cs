@@ -16,7 +16,6 @@ using ECommerce.Web.ViewModels.Wishlist;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
-
 namespace ECommerce.Web.Services;
 
 public class ApiService
@@ -24,9 +23,7 @@ public class ApiService
     private readonly HttpClient _httpClient;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public ApiService(
-     HttpClient httpClient,
-     IHttpContextAccessor httpContextAccessor)
+    public ApiService(HttpClient httpClient, IHttpContextAccessor httpContextAccessor)
     {
         _httpClient = httpClient;
         _httpContextAccessor = httpContextAccessor;
@@ -34,274 +31,181 @@ public class ApiService
 
     private void SetAuthorizationHeader()
     {
-        var token =
-            _httpContextAccessor
-                .HttpContext?
-                .Request
-                .Cookies["access_token"];
-
+        var token = _httpContextAccessor.HttpContext?.Request.Cookies["access_token"];
         _httpClient.DefaultRequestHeaders.Authorization = null;
 
         if (!string.IsNullOrWhiteSpace(token))
         {
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue(
-                    "Bearer",
-                    token);
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
     }
 
-    public async Task<T?>GetAsync<T>(string endpoint)
+    public async Task<T?> GetAsync<T>(string endpoint)
     {
-        return await _httpClient
-            .GetFromJsonAsync<T>(endpoint);
+        return await _httpClient.GetFromJsonAsync<T>(endpoint);
     }
 
     public async Task<List<CategoryViewModel>> GetCategoriesAsync()
     {
         SetAuthorizationHeader();
-        var response =
-            await _httpClient.GetFromJsonAsync<List<CategoryViewModel>>("api/categories");
-
+        var response = await _httpClient.GetFromJsonAsync<List<CategoryViewModel>>("api/categories");
         return response ?? new List<CategoryViewModel>();
     }
+
     public async Task<ProductViewModel?> GetProductByIdAsync(int id)
     {
         SetAuthorizationHeader();
-        return await _httpClient.GetFromJsonAsync<ProductViewModel>(
-            $"api/products/{id}");
+        return await _httpClient.GetFromJsonAsync<ProductViewModel>($"api/products/{id}");
     }
 
-    public async Task<HttpResponseMessage> AddToCartAsync(
-    AddToCartRequest request)
+    public async Task<HttpResponseMessage> AddToCartAsync(AddToCartRequest request)
     {
         SetAuthorizationHeader();
-        return await _httpClient.PostAsJsonAsync(
-           "api/cart/items",
-            request);
+        return await _httpClient.PostAsJsonAsync("api/cart/items", request);
     }
 
     public async Task<CartViewModel?> GetCartAsync()
     {
         SetAuthorizationHeader();
-        return await _httpClient.GetFromJsonAsync<CartViewModel>(
-            "api/cart");
+        return await _httpClient.GetFromJsonAsync<CartViewModel>("api/cart");
     }
 
-    public async Task UpdateCartAsync(
-    UpdateCartRequest request)
+    public async Task UpdateCartAsync(UpdateCartRequest request)
     {
         SetAuthorizationHeader();
-        await _httpClient.PutAsJsonAsync(
-            "api/cart/update",
-            request);
+        await _httpClient.PutAsJsonAsync("api/cart/update", request);
     }
 
-    public async Task RemoveCartItemAsync(
-    int productId)
+    public async Task RemoveCartItemAsync(int productId)
     {
         SetAuthorizationHeader();
-        await _httpClient.DeleteAsync(
-            $"api/cart/remove/{productId}");
+        await _httpClient.DeleteAsync($"api/cart/remove/{productId}");
     }
 
-    public async Task CheckoutAsync(
-    long addressId)
+    public async Task CheckoutAsync(long addressId)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsJsonAsync(
-            "api/cart/checkout",
-            new
-            {
-                AddressId = addressId
-            });
+        await _httpClient.PostAsJsonAsync("api/cart/checkout", new { AddressId = addressId });
     }
 
     public async Task<List<OrderViewModel>> GetOrdersAsync()
     {
         SetAuthorizationHeader();
-        return await _httpClient
-            .GetFromJsonAsync<List<OrderViewModel>>(
-                "api/orders")
-            ?? [];
+        return await _httpClient.GetFromJsonAsync<List<OrderViewModel>>("api/orders") ?? [];
     }
 
-    public async Task<OrderDetailsViewModel?>GetOrderByIdAsync(int id)
+    public async Task<OrderDetailsViewModel?> GetOrderByIdAsync(int id)
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<OrderDetailsViewModel>(
-                $"api/orders/{id}/details");
+        return await _httpClient.GetFromJsonAsync<OrderDetailsViewModel>($"api/orders/{id}/details");
     }
-    public async Task<AuthResponse?> LoginAsync(
-    LoginViewModel model)
+
+    public async Task<AuthResponse?> LoginAsync(LoginViewModel model)
     {
-        var response = await _httpClient.PostAsJsonAsync(
-            "api/auth/login",
-            model);
+        var response = await _httpClient.PostAsJsonAsync("api/auth/login", model);
+
+        if (response.Content == null)
+            return null;
+
+        return await response.Content.ReadFromJsonAsync<AuthResponse>();
+    }
+
+    public async Task<AuthResponse?> RegisterAsync(RegisterViewModel model)
+    {
+        var response = await _httpClient.PostAsJsonAsync("api/auth/register", model);
 
         if (!response.IsSuccessStatusCode)
             return null;
 
-        return await response.Content
-            .ReadFromJsonAsync<AuthResponse>();
-    }
-
-    public async Task<AuthResponse?> RegisterAsync(
-        RegisterViewModel model)
-    {
-        var response = await _httpClient.PostAsJsonAsync(
-            "api/auth/register",
-            model);
-
-        if (!response.IsSuccessStatusCode)
-            return null;
-
-        return await response.Content
-            .ReadFromJsonAsync<AuthResponse>();
+        return await response.Content.ReadFromJsonAsync<AuthResponse>();
     }
 
     public async Task<DashboardViewModel?> GetDashboardAsync()
     {
         SetAuthorizationHeader();
-        var response =
-    await _httpClient.GetAsync(
-        "api/admin/dashboard");
+        var response = await _httpClient.GetAsync("api/admin/dashboard");
 
         if (!response.IsSuccessStatusCode)
-        {
             return null;
-        }
 
-        return await response.Content
-            .ReadFromJsonAsync<DashboardViewModel>();
+        return await response.Content.ReadFromJsonAsync<DashboardViewModel>();
     }
 
-    public async Task ForgotPasswordAsync(
-    ForgotPasswordViewModel model)
+    public async Task ForgotPasswordAsync(ForgotPasswordViewModel model)
     {
-        await _httpClient.PostAsJsonAsync(
-            "api/auth/forgot-password",
-            model);
+        await _httpClient.PostAsJsonAsync("api/auth/forgot-password", model);
     }
 
-    public async Task ResetPasswordAsync(
-    ResetPasswordViewModel model)
+    public async Task ResetPasswordAsync(ResetPasswordViewModel model)
     {
-        await _httpClient.PostAsJsonAsync(
-            "api/auth/reset-password",
-            model);
+        await _httpClient.PostAsJsonAsync("api/auth/reset-password", model);
     }
 
-    public async Task<ProfileViewModel?>
-GetProfileAsync()
+    public async Task<ProfileViewModel?> GetProfileAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<ProfileViewModel>(
-                "api/auth/profile");
+        return await _httpClient.GetFromJsonAsync<ProfileViewModel>("api/auth/profile");
     }
 
     public async Task UpdateProfileAsync(ProfileViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PutAsJsonAsync(
-            "api/auth/profile",
-            model);
+        await _httpClient.PutAsJsonAsync("api/auth/profile", model);
     }
 
-    public async Task<List<UserAddressViewModel>>GetAddressesAsync()
+    public async Task<List<UserAddressViewModel>> GetAddressesAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<
-                List<UserAddressViewModel>>(
-                    "api/address")
-               ?? [];
+        return await _httpClient.GetFromJsonAsync<List<UserAddressViewModel>>("api/address") ?? [];
     }
 
-    public async Task AddAddressAsync(
-    UserAddressViewModel model)
+    public async Task AddAddressAsync(UserAddressViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsJsonAsync(
-            "api/address",
-            model);
+        await _httpClient.PostAsJsonAsync("api/address", model);
     }
 
-    public async Task SetDefaultAddressAsync(
-    long addressId)
+    public async Task SetDefaultAddressAsync(long addressId)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsync(
-            $"api/address/{addressId}/default",
-            null);
+        await _httpClient.PostAsync($"api/address/{addressId}/default", null);
     }
 
-    public async Task DeleteAddressAsync(
-    long addressId)
+    public async Task DeleteAddressAsync(long addressId)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.DeleteAsync(
-            $"api/address/{addressId}");
+        await _httpClient.DeleteAsync($"api/address/{addressId}");
     }
 
-
-    public async Task<List<WishlistItemViewModel>>
-GetWishlistAsync()
+    public async Task<List<WishlistItemViewModel>> GetWishlistAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<
-                List<WishlistItemViewModel>>(
-                    "api/wishlist")
-            ?? [];
-    }
-    public async Task AddToWishlistAsync(
-    long productId)
-    {
-        SetAuthorizationHeader();
-
-        await _httpClient.PostAsync(
-            $"api/wishlist/{productId}",
-            null);
+        return await _httpClient.GetFromJsonAsync<List<WishlistItemViewModel>>("api/wishlist") ?? [];
     }
 
-    public async Task RemoveFromWishlistAsync(
-    long productId)
+    public async Task AddToWishlistAsync(long productId)
     {
         SetAuthorizationHeader();
+        await _httpClient.PostAsync($"api/wishlist/{productId}", null);
+    }
 
-        await _httpClient.DeleteAsync(
-            $"api/wishlist/{productId}");
+    public async Task RemoveFromWishlistAsync(long productId)
+    {
+        SetAuthorizationHeader();
+        await _httpClient.DeleteAsync($"api/wishlist/{productId}");
     }
 
     public async Task<List<LanguageViewModel>> GetLanguagesAsync()
     {
-
-        return await _httpClient
-            .GetFromJsonAsync<List<LanguageViewModel>>(
-                "api/languages")
-            ?? [];
+        return await _httpClient.GetFromJsonAsync<List<LanguageViewModel>>("api/languages") ?? [];
     }
 
     public async Task CreateLanguageAsync(LanguageViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsJsonAsync(
-            "api/languages",
-            model);
+        await _httpClient.PostAsJsonAsync("api/languages", model);
     }
+
     public async Task<string> TranslateAsync(string key, string cultureCode)
     {
         return await _httpClient.GetStringAsync(
@@ -311,174 +215,312 @@ GetWishlistAsync()
     public async Task<AdminDashboardViewModel> GetAdminDashboardAsync()
     {
         SetAuthorizationHeader();
-
         return await _httpClient.GetFromJsonAsync<AdminDashboardViewModel>("api/admin/dashboard")
             ?? new AdminDashboardViewModel();
     }
 
-    public async Task<PagedResult<AdminProductListViewModel>>
-    GetAdminProductsAsync(
-        int page = 1,
-        int pageSize = 10,
-        string? search = null)
+    public async Task<PagedResult<AdminProductListViewModel>> GetAdminProductsAsync(
+        int page = 1, int pageSize = 10, string? search = null)
     {
         SetAuthorizationHeader();
-
-        var url =
-            $"api/admin/products?page={page}&pageSize={pageSize}";
+        var url = $"api/admin/products?page={page}&pageSize={pageSize}";
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             url += $"&search={search}";
         }
 
-        return await _httpClient
-            .GetFromJsonAsync<
-                PagedResult<AdminProductListViewModel>>(url)
+        return await _httpClient.GetFromJsonAsync<PagedResult<AdminProductListViewModel>>(url)
             ?? new PagedResult<AdminProductListViewModel>();
     }
 
     public async Task CreateProductAsync(AdminCreateProductViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsJsonAsync(
-            "api/admin/products",
-            model);
+        await _httpClient.PostAsJsonAsync("api/admin/products", model);
     }
 
     public async Task<AdminCreateProductViewModel?> GetProductForEditAsync(long id)
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<AdminCreateProductViewModel>(
-                $"api/admin/products/{id}");
+        return await _httpClient.GetFromJsonAsync<AdminCreateProductViewModel>($"api/admin/products/{id}");
     }
 
     public async Task DeleteAdminProductAsync(long id)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.DeleteAsync(
-            $"api/admin/products/{id}");
+        await _httpClient.DeleteAsync($"api/admin/products/{id}");
     }
 
     public async Task UpdateProductAsync(long id, AdminCreateProductViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PutAsJsonAsync(
-            $"api/admin/products/{id}", model);
+        await _httpClient.PutAsJsonAsync($"api/admin/products/{id}", model);
     }
 
-    public async Task<List<AdminTranslationViewModel>>GetTranslationsAsync()
+    public async Task<List<AdminTranslationViewModel>> GetTranslationsAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient.GetFromJsonAsync<List<AdminTranslationViewModel>>(
-                "api/admin/translations") ?? [];
+        return await _httpClient.GetFromJsonAsync<List<AdminTranslationViewModel>>("api/admin/translations") ?? [];
     }
 
-    public async Task<List<AdminLanguageKeyViewModel>>GetLanguageKeysAsync()
+    public async Task<List<AdminLanguageKeyViewModel>> GetLanguageKeysAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient.GetFromJsonAsync<List<AdminLanguageKeyViewModel>>(
-                "api/admin/languagekeys")
-            ?? [];
+        return await _httpClient.GetFromJsonAsync<List<AdminLanguageKeyViewModel>>("api/admin/languagekeys") ?? [];
     }
 
     public async Task CreateLanguageKeyAsync(CreateLanguageKeyViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsJsonAsync(
-            "api/admin/languagekeys",
-            model);
+        await _httpClient.PostAsJsonAsync("api/admin/languagekeys", model);
     }
 
-    public async Task<List<AdminCategoryViewModel>>GetAdminCategoriesAsync()
+    public async Task<List<AdminCategoryViewModel>> GetAdminCategoriesAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<List<AdminCategoryViewModel>>(
-                "api/admin/categories")
-            ?? [];
+        return await _httpClient.GetFromJsonAsync<List<AdminCategoryViewModel>>("api/admin/categories") ?? [];
     }
 
     public async Task CreateCategoryAsync(AdminCategoryViewModel model)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsJsonAsync(
-            "api/admin/categories",
-            model);
+        await _httpClient.PostAsJsonAsync("api/admin/categories", model);
     }
 
-    public async Task<List<AdminOrderViewModel>>GetAdminOrdersAsync()
+    public async Task<List<AdminOrderViewModel>> GetAdminOrdersAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<
-                List<AdminOrderViewModel>>(
-                "api/admin/orders")
-            ?? [];
+        return await _httpClient.GetFromJsonAsync<List<AdminOrderViewModel>>("api/admin/orders") ?? [];
     }
 
-    public async Task<List<AdminUserViewModel>>GetAdminUsersAsync()
+    public async Task<List<AdminUserViewModel>> GetAdminUsersAsync()
     {
         SetAuthorizationHeader();
-
-        return await _httpClient
-            .GetFromJsonAsync<
-                List<AdminUserViewModel>>(
-                "api/admin/users")
-            ?? [];
+        return await _httpClient.GetFromJsonAsync<List<AdminUserViewModel>>("api/admin/users") ?? [];
     }
 
     public async Task ToggleUserStatusAsync(long id)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsync(
-            $"api/admin/users/{id}/toggle-status",
-            null);
+        await _httpClient.PostAsync($"api/admin/users/{id}/toggle-status", null);
     }
 
     public async Task MakeAdminAsync(long id)
     {
         SetAuthorizationHeader();
-
-        await _httpClient.PostAsync(
-            $"api/admin/users/{id}/make-admin",
-            null);
+        await _httpClient.PostAsync($"api/admin/users/{id}/make-admin", null);
     }
 
     public async Task UpdateOrderStatusAsync(long id, string status, string? reason, DateTime? expectedDeliveryDate)
     {
         SetAuthorizationHeader();
-
         await _httpClient.PutAsJsonAsync(
             $"api/admin/orders/{id}/status",
             new
             {
                 Status = status,
-                Reason = reason,                
+                Reason = reason,
                 ExpectedDeliveryDate = expectedDeliveryDate
             });
     }
 
-    public async Task<AdminOrderDetailsViewModel?>GetAdminOrderDetailsAsync(long id)
+    public async Task<AdminOrderDetailsViewModel?> GetAdminOrderDetailsAsync(long id)
+    {
+        SetAuthorizationHeader();
+        return await _httpClient.GetFromJsonAsync<AdminOrderDetailsViewModel>($"api/admin/orders/{id}");
+    }
+
+    public async Task<AdminCategoryViewModel?> GetCategoryAsync(long id)
+    {
+        SetAuthorizationHeader();
+        return await _httpClient.GetFromJsonAsync<AdminCategoryViewModel>($"api/categories/{id}");
+    }
+
+    public async Task UpdateCategoryAsync(long id, AdminCategoryViewModel model)
+    {
+        SetAuthorizationHeader();
+        using var response = await _httpClient.PutAsJsonAsync($"api/categories/{id}", model);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteCategoryAsync(long id)
+    {
+        SetAuthorizationHeader();
+        using var response = await _httpClient.DeleteAsync($"api/categories/{id}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<TranslationEditorViewModel?> GetTranslationForEditAsync(long id)
+    {
+        SetAuthorizationHeader();
+        using var response = await _httpClient.GetAsync($"api/admin/translations/{id}");
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return null;
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<TranslationEditorViewModel>();
+    }
+
+    public async Task<string?> SaveTranslationAsync(TranslationEditorViewModel model)
+    {
+        SetAuthorizationHeader();
+        var payload = new
+        {
+            model.LanguageId,
+            model.LanguageKeyId,
+            model.Value
+        };
+
+        using var response = model.Id == 0
+            ? await _httpClient.PostAsJsonAsync("api/admin/translations", payload)
+            : await _httpClient.PutAsJsonAsync($"api/admin/translations/{model.Id}", payload);
+
+        if (response.IsSuccessStatusCode)
+            return null;
+
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest ||
+           response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            try
+            {
+                var error = await response.Content.ReadFromJsonAsync<TranslationApiError>();
+                return error?.ErrorKey ?? "SaveFailed";
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return "SaveFailed";
+            }
+        }
+
+        response.EnsureSuccessStatusCode();
+        return null;
+    }
+
+    private sealed class TranslationApiError
+    {
+        public string ErrorKey { get; set; } = string.Empty;
+    }
+
+    public async Task<TranslationPageViewModel> GetTranslationsPageAsync(int page = 1, int pageSize = 20, string? search = null, long? languageId = null)
     {
         SetAuthorizationHeader();
 
+        var url = $"api/admin/translations/page?page={page}&pageSize={pageSize}";
+
+        if (!string.IsNullOrWhiteSpace(search))
+            url += $"&search={Uri.EscapeDataString(search)}";
+
+        if (languageId.HasValue && languageId.Value > 0)
+            url += $"&languageId={languageId.Value}";
+
+        return await _httpClient.GetFromJsonAsync<TranslationPageViewModel>(url)
+            ?? new TranslationPageViewModel();
+    }
+
+    public async Task<List<LanguageViewModel>> GetAdminLanguagesAsync()
+    {
+        SetAuthorizationHeader();
         return await _httpClient
-            .GetFromJsonAsync<
-                AdminOrderDetailsViewModel>(
-                $"api/admin/orders/{id}");
+            .GetFromJsonAsync<List<LanguageViewModel>>("api/admin/languages") ?? [];
+    }
+
+
+    public async Task<string?> CreateAdminLanguageAsync(LanguageViewModel model)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.PostAsJsonAsync("api/admin/languages", new
+        {
+            model.Name,
+            model.CultureCode
+        });
+
+        if (response.IsSuccessStatusCode)
+            return null;
+
+        if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            return "LanguageAlreadyExists";
+
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            return "InvalidLanguageDetails";
+
+        response.EnsureSuccessStatusCode();
+        return null;
+    }
+
+    public async Task<string?> SetLanguageStatusAsync(long id, bool isActive)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.PostAsJsonAsync(
+            $"api/admin/languages/{id}/status", new { IsActive = isActive });
+
+        if (response.IsSuccessStatusCode)
+            return null;
+
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        {
+            try
+            {
+                var error = await response.Content.ReadFromJsonAsync<LanguageApiError>();
+                return error?.ErrorKey ?? "LanguageStatusUpdateFailed";
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return "LanguageStatusUpdateFailed";
+            }
+        }
+
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return "LanguageNotFound";
+
+        response.EnsureSuccessStatusCode();
+        return null;
+    }
+
+    public async Task<LanguageImportResultViewModel> ImportLanguageTranslationsAsync(long id)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.PostAsync(
+            $"api/admin/languages/{id}/translate-missing", null);
+
+        if (response.IsSuccessStatusCode ||
+           response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        {
+            return await response.Content.ReadFromJsonAsync<LanguageImportResultViewModel>()
+                ?? new LanguageImportResultViewModel
+                {
+                    ErrorKey = "TranslationImportFailed"
+                };
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        return new LanguageImportResultViewModel
+        {
+            ErrorKey = "TranslationImportFailed"
+        };
+    }
+
+
+    private sealed class LanguageApiError
+    {
+        public string ErrorKey { get; set; } = string.Empty;
+    }
+
+    public async Task<LanguageTranslationStatusViewModel> GetLanguageTranslationStatusAsync(long id)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.GetAsync(
+            $"api/admin/languages/{id}/translation-status");
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<LanguageTranslationStatusViewModel>()
+            ?? throw new InvalidOperationException(
+                "Unable to retrieve language translation status.");
     }
 
 }

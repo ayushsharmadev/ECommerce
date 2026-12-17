@@ -1,0 +1,318 @@
+﻿@using ECommerce.Web.ViewModels.Localization
+@model List<ECommerce.Web.ViewModels.Localization.LanguageViewModel>
+@inject ECommerce.Web.Services.LocalizationService L
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = await L.T("ManageLanguages");
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2>@(await L.T("ManageLanguages"))</h2>
+        <p class="text-muted">@(await L.T("ManageLanguagesDescription"))</p>
+    </div>
+    <button type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#addLanguageModal">
+        <i class="bi bi-plus-circle me-2"></i>
+        @(await L.T("AddLanguage"))
+    </button>
+</div>
+@if (TempData["LanguageErrorKey"] is string errorKey)
+{
+    <div class="alert alert-warning" role="alert">@(await L.T(errorKey))</div>
+}
+@if (TempData["LanguageImportSuccess"] is bool success && success)
+{
+    <div class="alert alert-success" role="status">
+        @(await L.T("TranslationImportCompleted"))
+        <strong>@TempData["LanguageImportedCount"]</strong>
+        @(await L.T("TranslationsImported")),
+        <strong>@TempData["LanguageRemainingCount"]</strong>
+        @(await L.T("TranslationsRemaining")).
+    </div>
+}
+
+<!-- ========================================================= -->
+<!-- LANGUAGE TRANSLATION PROGRESS PANEL                       -->
+<!-- ========================================================= -->
+
+<div id="languageTranslationPanel"
+     class="translation-progress-panel"
+     role="region"
+     aria-label="Language translation progress"
+     data-processing="@(await L.T("TranslationProcessing"))"
+     data-completed="@(await L.T("TranslationCompleted"))"
+     data-provider-error="@(await L.T("TranslationProviderUnavailable"))"
+     data-review-error="@(await L.T("TranslationManualReviewRequired"))"
+     data-failed="@(await L.T("TranslationImportFailed"))"
+     data-stopped="@(await L.T("TranslationStopped"))"
+     data-remaining="@(await L.T("TranslationsRemaining"))"
+     hidden>
+
+    <div class="translation-progress-header">
+
+        <div class="translation-progress-icon">
+            <i class="bi bi-translate"></i>
+        </div>
+
+        <div class="translation-progress-heading">
+            <h5 id="translationProgressTitle">
+                @(await L.T("TranslationProcessing"))
+            </h5>
+
+            <p id="translationProgressDescription">
+                @(await L.T("TranslationProcessingDescription"))
+            </p>
+        </div>
+
+        <button type="button"
+                id="stopTranslationButton"
+                class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-stop-circle me-1"></i>
+            @(await L.T("StopTranslation"))
+        </button>
+
+    </div>
+
+    <div class="translation-progress-statistics">
+
+        <div>
+            <span>@(await L.T("TranslationsCompleted"))</span>
+            <strong id="translatedCount">0</strong>
+        </div>
+
+        <div>
+            <span>@(await L.T("TranslationsRemaining"))</span>
+            <strong id="remainingCount">0</strong>
+        </div>
+
+        <div>
+            <span>@(await L.T("TranslationProgress"))</span>
+            <strong id="translationPercentage">0%</strong>
+        </div>
+
+    </div>
+
+    <div class="progress translation-progress-track"
+         role="progressbar"
+         id="translationProgressTrack"
+         aria-label="Translation completion"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         aria-valuenow="0">
+
+        <div id="translationProgressBar"
+             class="progress-bar progress-bar-striped progress-bar-animated"
+             style="width:0%">
+        </div>
+
+    </div>
+
+    <div id="translationStatusMessage"
+         class="translation-status-message"
+         role="status"
+         aria-live="polite">
+    </div>
+
+</div>
+<div class="card admin-card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@(await L.T("Language"))</th>
+                        <th>@(await L.T("CultureCode"))</th>
+                        <th>@(await L.T("Default"))</th>
+                        <th>@(await L.T("Status"))</th>
+                        <th class="text-end">@(await L.T("Actions"))</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var language in Model)
+                    {
+                        <tr>
+                            <td><strong>@language.Name</strong></td>
+                            <td><code>@language.CultureCode</code></td>
+                            <td>
+                                @if (language.IsDefault)
+                                {
+                                    <span class="badge bg-primary">@(await L.T("Default"))</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@(await L.T("Secondary"))</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(language.IsActive ? "bg-success" : "bg-secondary")">
+                                    @(await L.T(language.IsActive ? "Active" : "Inactive"))
+                                </span>
+                            </td>
+                            <td class="text-end">
+
+                                @{
+                                    var translationStatuses =
+                                        ViewBag.TranslationStatuses as
+                                        Dictionary<long, LanguageTranslationStatusViewModel>;
+
+                                    var isComplete =
+                                        translationStatuses != null &&
+                                        translationStatuses.TryGetValue(language.Id, out var status) &&
+                                        status.IsComplete;
+                                }
+
+                                @if (!language.IsDefault && !language.IsActive && !isComplete)
+                                {
+                                    <form asp-area="Admin"
+                                          asp-controller="Languages"
+                                          asp-action="AutoTranslate"
+                                          method="post"
+                                          class="d-inline">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="id" value="@language.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-primary me-2">
+                                            <i class="bi bi-translate me-1"></i>
+                                            @(await L.T("AutoTranslate"))
+                                        </button>
+                                    </form>
+                                }
+                                @if (language.IsDefault)
+                                {
+                                    <span class="badge bg-light text-dark border">@(await L.T("Protected"))</span>
+                                }
+                                else
+                                {
+                                    <form asp-area="Admin" asp-controller="Languages" asp-action="SetStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@language.Id" />
+                                        <input type="hidden" name="isActive" value="@(!language.IsActive ? "true" : "false")" />
+                                        <button type="submit" class="btn btn-sm @(language.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(await L.T(language.IsActive ? "Deactivate" : "Activate"))
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- ADD LANGUAGE MODAL                                        -->
+<!-- ========================================================= -->
+
+<div class="modal fade"
+     id="addLanguageModal"
+     tabindex="-1"
+     aria-labelledby="addLanguageModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+
+            <div class="modal-header border-0 px-4 pt-4">
+
+                <div>
+                    <h5 class="modal-title fw-bold"
+                        id="addLanguageModalTitle">
+                        @(await L.T("AddLanguage"))
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        @(await L.T("CreateLanguageDescription"))
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <form asp-area="Admin"
+                  asp-controller="Languages"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body px-4">
+
+                    <div class="mb-3">
+                        <label for="languageName"
+                               class="form-label fw-semibold">
+                            @(await L.T("LanguageName"))
+                        </label>
+
+                        <input id="languageName"
+                               name="Name"
+                               class="form-control"
+                               maxlength="100"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="languageCulture"
+                               class="form-label fw-semibold">
+                            @(await L.T("CultureCode"))
+                        </label>
+
+                        <input id="languageCulture"
+                               name="CultureCode"
+                               class="form-control"
+                               maxlength="35"
+                               placeholder="fr-FR"
+                               required />
+                    </div>
+
+                    <div class="alert alert-info mb-0">
+                        @(await L.T("NewLanguageInactiveInfo"))
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0 px-4 pb-4">
+
+                    <button type="button"
+                            class="btn btn-outline-primary me-auto"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-list-ul me-1"></i>
+                        @(await L.T("ViewLanguages"))
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        @(await L.T("Cancel"))
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        @(await L.T("Save"))
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script src="~/js/admin-language-import.js" asp-append-version="true" defer></script>

@@ -404,3 +404,189 @@
     border-radius: 14px;
     box-shadow: 0 15px 35px rgba(0, 0, 0, .12);
 }
+
+/* ============================================================
+   ADMIN LANGUAGE TRANSLATION PROGRESS
+   ============================================================ */
+
+.translation-progress-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 24px;
+    margin: 24px 0;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+    .translation-progress-panel[hidden] {
+        display: none !important;
+    }
+
+/* Header */
+
+.translation-progress-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.translation-progress-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 14px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.translation-progress-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+    .translation-progress-heading h5 {
+        margin: 0 0 5px;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .translation-progress-heading p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+/* Statistics */
+
+.translation-progress-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+    .translation-progress-statistics > div {
+        background: #f8fafc;
+        padding: 15px 18px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .translation-progress-statistics span {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .translation-progress-statistics strong {
+        font-size: 23px;
+        font-weight: 750;
+        color: #0f172a;
+    }
+
+/* Progress Bar */
+
+.translation-progress-track {
+    height: 12px;
+    border-radius: 20px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+    .translation-progress-track .progress-bar {
+        background: linear-gradient(90deg, #2563eb, #6366f1);
+        border-radius: 20px;
+        transition: width 0.35s ease;
+    }
+
+        .translation-progress-track .progress-bar.bg-success {
+            background: #16a34a !important;
+        }
+
+        .translation-progress-track .progress-bar.bg-danger {
+            background: #dc2626 !important;
+        }
+
+/* Status Messages */
+
+.translation-status-message {
+    margin-top: 18px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.translation-status-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.translation-status-success {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.translation-status-warning {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.translation-status-error {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .translation-progress-panel {
+        padding: 17px;
+    }
+
+    .translation-progress-header {
+        flex-wrap: wrap;
+    }
+
+        .translation-progress-header > button {
+            width: 100%;
+        }
+
+    .translation-progress-statistics {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+        .translation-progress-statistics > div {
+            padding: 12px 15px;
+        }
+}
+
+@media (prefers-color-scheme: dark) {
+    .translation-progress-panel {
+        background: #1e293b;
+        border-color: #334155;
+    }
+
+    .translation-progress-heading h5,
+    .translation-progress-statistics strong {
+        color: #f8fafc;
+    }
+
+    .translation-progress-statistics > div {
+        background: #0f172a;
+    }
+
+    .translation-progress-heading p,
+    .translation-progress-statistics span {
+        color: #cbd5e1;
+    }
+}

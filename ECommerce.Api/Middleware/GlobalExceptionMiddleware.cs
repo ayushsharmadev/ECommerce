@@ -3,14 +3,17 @@ using System.Text.Json;
 
 namespace ECommerce.Api.Middleware;
 
-public class GlobalExceptionMiddleware
+public sealed class GlobalExceptionMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly ILogger<GlobalExceptionMiddleware> _logger;
 
     public GlobalExceptionMiddleware(
-        RequestDelegate next)
+        RequestDelegate next,
+        ILogger<GlobalExceptionMiddleware> logger)
     {
         _next = next;
+        _logger = logger;
     }
 
     public async Task InvokeAsync(
@@ -20,21 +23,22 @@ public class GlobalExceptionMiddleware
         {
             await _next(context);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, ex.Message);
+
             context.Response.StatusCode =
                 (int)HttpStatusCode.InternalServerError;
 
             context.Response.ContentType =
                 "application/json";
 
-            var response = new
-            {
-                Message = "An unexpected error occurred."
-            };
-
             await context.Response.WriteAsync(
-                JsonSerializer.Serialize(response));
+                JsonSerializer.Serialize(
+                    new
+                    {
+                        Message = "UnexpectedError"
+                    }));
         }
     }
 }

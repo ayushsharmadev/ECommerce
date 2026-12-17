@@ -1,189 +1,142 @@
-﻿@model List<ECommerce.Web.ViewModels.Admin.AdminTranslationViewModel>
-
+﻿@model ECommerce.Web.ViewModels.Admin.TranslationPageViewModel
 @inject ECommerce.Web.Services.LocalizationService L
-
 @{
     Layout = "_AdminLayout";
+    ViewData["Title"] = await L.T("Localization");
+    var hasPrevious = Model.Page > 1;
+    var hasNext = Model.Page < Model.TotalPages;
 }
-
 <div class="admin-page-header">
-
     <div>
-
-        <h2>
-
-            @(await L.T("Localization"))
-
-        </h2>
-
-        <p class="text-muted">
-
-            @(await L.T("ManageLocalization"))
-
-        </p>
-
+        <h2>@(await L.T("Localization"))</h2>
+        <p class="text-muted">@(await L.T("ManageLocalization"))</p>
     </div>
-
 </div>
-
-<div class="row">
-
+<div class="row g-3 mb-4">
     <div class="col-md-4">
-
-        <div class="card admin-card">
-
+        <div class="card admin-card h-100">
             <div class="card-body">
-
-                <h5>
-
-                    @(await L.T("Languages"))
-
-                </h5>
-
-                <a asp-controller="Languages"
-                   asp-action="Create"
-                   class="btn btn-primary w-100">
-
-                    @(await L.T("AddLanguage"))
-
+                <h5>@(await L.T("Languages"))</h5>
+                <a asp-area="Admin" asp-controller="Languages" asp-action="Create" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-circle me-1"></i>@(await L.T("AddLanguage"))
                 </a>
-
             </div>
-
         </div>
-
     </div>
-
     <div class="col-md-4">
-
-        <div class="card admin-card">
-
+        <div class="card admin-card h-100">
             <div class="card-body">
-
-                <h5>
-
-                    @(await L.T("LanguageKeys"))
-
-                </h5>
-
-                <a asp-area="Admin"
-                   asp-controller="Localization"
-                   asp-action="CreateKey"
-                   class="btn btn-primary w-100">
-
-                    @(await L.T("AddKey"))
-
+                <h5>@(await L.T("LanguageKeys"))</h5>
+                <a asp-area="Admin" asp-controller="Localization" asp-action="CreateKey" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-circle me-1"></i>@(await L.T("AddKey"))
                 </a>
-
             </div>
-
         </div>
-
     </div>
-
     <div class="col-md-4">
-
-        <div class="card admin-card">
-
+        <div class="card admin-card h-100">
             <div class="card-body">
-
-                <h5>
-
-                    @(await L.T("Translations"))
-
-                </h5>
-
-                <a asp-area="Admin"
-                   asp-controller="Localization"
-                   asp-action="CreateTranslation"
-                   class="btn btn-primary w-100">
-
-                    @(await L.T("AddTranslation"))
-
+                <h5>@(await L.T("Translations"))</h5>
+                <a asp-area="Admin" asp-controller="Localization" asp-action="CreateTranslation" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-circle me-1"></i>@(await L.T("AddTranslation"))
                 </a>
-
-
             </div>
-
         </div>
-
     </div>
-
 </div>
-
-<div class="card admin-card">
-
+<div class="card admin-card mb-4">
     <div class="card-body">
-
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-lg-6">
+                <label for="search" class="form-label">@(await L.T("SearchTranslations"))</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@(await L.T("SearchTranslationsPlaceholder"))" maxlength="100" />
+            </div>
+            <div class="col-lg-3">
+                <label for="languageId" class="form-label">@(await L.T("Language"))</label>
+                <select id="languageId" name="languageId" class="form-select">
+                    <option value="">@(await L.T("AllLanguages"))</option>
+                    @foreach (var lang in Model.Languages)
+                    {
+                        if (Model.LanguageId == lang.Id)
+                        {
+                            <option value="@lang.Id" selected>@lang.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@lang.Id">@lang.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-search me-1"></i>@(await L.T("Search"))
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">@(await L.T("Reset"))</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card admin-card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0">@(await L.T("Translations"))</h5>
+            <span class="badge bg-light text-dark border">@Model.TotalCount @(await L.T("ResultsFound"))</span>
+        </div>
         <div class="table-responsive">
-
-            <table class="table">
-
+            <table class="table table-hover align-middle">
                 <thead>
-
                     <tr>
-
-                        <th>
-                            @(await L.T("Language"))
-                        </th>
-
-                        <th>
-                            @(await L.T("KeyName"))
-                        </th>
-
-                        <th>
-                            @(await L.T("TranslationValue"))
-                        </th>
-
-                        <th>
-                            @(await L.T("Actions"))
-                        </th>
-
+                        <th>@(await L.T("Language"))</th>
+                        <th>@(await L.T("KeyName"))</th>
+                        <th>@(await L.T("TranslationValue"))</th>
+                        <th class="text-end">@(await L.T("Actions"))</th>
                     </tr>
-
                 </thead>
-
                 <tbody>
-
-                    @foreach (var item in Model)
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.LanguageName</td>
+                                <td><code>@item.KeyName</code></td>
+                                <td class="text-break">@item.Value</td>
+                                <td class="text-end">
+                                    <a asp-area="Admin" asp-controller="Localization" asp-action="EditTranslation" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-pencil-square me-1"></i>@(await L.T("Edit"))
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-
-                            <td>
-                                @item.LanguageName
-                            </td>
-
-                            <td>
-                                @item.KeyName
-                            </td>
-
-                            <td>
-                                @item.Value
-                            </td>
-
-                            <td>
-
-                                <a asp-area="Admin"
-                                   asp-controller="Localization"
-                                   asp-action="EditTranslation"
-                                   asp-route-id="@item.Id"
-                                   class="btn btn-sm btn-primary">
-
-                                    @(await L.T("Edit"))
-
-                                </a>
-
-                            </td>
-
+                            <td colspan="4" class="text-center text-muted py-5">@(await L.T("NoDataFound"))</td>
                         </tr>
                     }
-
                 </tbody>
-
             </table>
-
         </div>
-
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+            <span class="text-muted">
+                @(await L.T("Page")) @Model.Page @(await L.T("Of")) @Model.TotalPages
+            </span>
+            <div class="d-flex gap-2">
+                @if (hasPrevious)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize" asp-route-search="@Model.Search" asp-route-languageId="@Model.LanguageId" class="btn btn-outline-secondary btn-sm">
+                        @(await L.T("Previous"))
+                    </a>
+                }
+                @if (hasNext)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize" asp-route-search="@Model.Search" asp-route-languageId="@Model.LanguageId" class="btn btn-primary btn-sm">
+                        @(await L.T("Next"))
+                    </a>
+                }
+            </div>
+        </div>
     </div>
-
 </div>

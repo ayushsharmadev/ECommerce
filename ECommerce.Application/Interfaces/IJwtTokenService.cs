@@ -2,8 +2,5 @@
 
 public interface IJwtTokenService
 {
-    string GenerateToken(
-        long userId,
-        string email,
-        string role);
+    string GenerateToken(long userId, string email, string role, bool isActive);
 }

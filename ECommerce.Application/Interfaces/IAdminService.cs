@@ -37,4 +37,13 @@ public interface IAdminService
     Task<bool> ToggleAdminRoleAsync(long targetUserId, long currentAdminId);
 
     Task<AdminOrderDetailsDto?> GetOrderDetailsAsync(long orderId);
+
+    Task<TranslationEditorDto?> GetTranslationByIdAsync(long id);
+
+    Task<string?> CreateTranslationAsync(SaveTranslationDto dto);
+
+    Task<string?> UpdateTranslationAsync(long id, SaveTranslationDto dto);
+
+    Task<TranslationPageDto> GetTranslationsPageAsync(int page, int pageSize, string? search, long? languageId);
+
 }

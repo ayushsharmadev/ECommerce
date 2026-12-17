@@ -18,27 +18,20 @@ public class JwtTokenService : IJwtTokenService
     }
 
     public string GenerateToken(
-     long userId,
-     string email,
-     string role)
+        long userId,
+        string email,
+        string role,
+        bool isActive)
     {
         var key = _configuration["JwtSettings:Key"]!;
 
         var claims = new[]
- {
-    new Claim(
-        ClaimTypes.NameIdentifier,
-        userId.ToString()),
-
-    new Claim(
-        ClaimTypes.Email,
-        email),
-
-    new Claim(
-        ClaimTypes.Role,
-        role)
-};
-
+        {
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+            new Claim(ClaimTypes.Email, email),
+            new Claim(ClaimTypes.Role, role),
+            new Claim("IsActive", isActive.ToString())
+        };
 
         var securityKey =
             new SymmetricSecurityKey(

@@ -14,13 +14,14 @@ namespace ECommerce.Web.Controllers;
 public class AccountController : Controller
 {
     private readonly ApiService _apiService;
+    private readonly LocalizationService _localizer;
     private readonly IWebHostEnvironment _environment;
 
-    public AccountController(
-        ApiService apiService, IWebHostEnvironment environment)
+    public AccountController(ApiService apiService, IWebHostEnvironment environment, LocalizationService localization)
     {
         _apiService = apiService;
         _environment = environment;
+        _localizer = localization;
     }
 
     [AllowAnonymous]
@@ -42,7 +43,19 @@ public class AccountController : Controller
 
         if (result is null)
         {
-            ModelState.AddModelError(string.Empty, "Invalid credentials.");
+            ModelState.AddModelError(
+                string.Empty,
+                await _localizer.T("InvalidCredentials"));
+
+            return View(model);
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.ErrorMessage))
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                await _localizer.T(result.ErrorMessage));
+
             return View(model);
         }
 

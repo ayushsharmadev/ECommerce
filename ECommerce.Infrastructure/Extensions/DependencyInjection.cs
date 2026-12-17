@@ -31,6 +31,8 @@ public static class DependencyInjection
         services.AddScoped<ILanguageKeyService, LanguageKeyService>();
         services.AddScoped<ILanguageService, LanguageService>();
         services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IAdminLanguageService, AdminLanguageService>();
+        services.AddScoped<IGoogleTranslateImportService, GoogleTranslateImportService>();
         services.AddStackExchangeRedisCache(options =>
         {
             options.Configuration =

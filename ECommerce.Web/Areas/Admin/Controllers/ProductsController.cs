@@ -10,12 +10,14 @@ namespace ECommerce.Web.Areas.Admin.Controllers;
 public class ProductsController : Controller
 {
     private readonly ApiService _apiService;
+    private readonly LocalizationService _langService;
     private readonly IWebHostEnvironment webHost;
 
-    public ProductsController(ApiService apiService, IWebHostEnvironment webHost    )
+    public ProductsController(ApiService apiService, IWebHostEnvironment webHost, LocalizationService langService)
     {
         _apiService = apiService;
         this.webHost = webHost;
+        _langService = langService;
     }
 
     public async Task<IActionResult> Index()
@@ -50,32 +52,37 @@ public class ProductsController : Controller
 
         if (model.PrimaryImage != null)
         {
-            var uploadsFolder =
-                Path.Combine(
-                    webHost.WebRootPath,
-                    "uploads",
-                    "products");
+            var allowedExtensions =
+                new[] { ".jpg", ".jpeg", ".png", ".webp" };
 
-            Directory.CreateDirectory(
-                uploadsFolder);
+            var extension =
+                Path.GetExtension(model.PrimaryImage.FileName)
+                    .ToLowerInvariant();
 
-            var fileName =
-                $"{Guid.NewGuid()}{Path.GetExtension(model.PrimaryImage.FileName)}";
+            if (!allowedExtensions.Contains(extension))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    await _langService.T("InvalidImageFormat"));
 
-            var filePath =
-                Path.Combine(
-                    uploadsFolder,
-                    fileName);
+                model.Categories =
+                    await _apiService.GetCategoriesAsync();
 
-            using var stream =
-                new FileStream(
-                    filePath,
-                    FileMode.Create);
+                return View(model);
+            }
 
-            await model.PrimaryImage.CopyToAsync(stream);
+            if (model.PrimaryImage.Length >
+                5 * 1024 * 1024)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    await _langService.T("ImageTooLarge"));
 
-            model.ImageUrl =
-                $"/uploads/products/{fileName}";
+                model.Categories =
+                    await _apiService.GetCategoriesAsync();
+
+                return View(model);
+            }
         }
 
         await _apiService.CreateProductAsync(model);
@@ -125,32 +132,37 @@ public class ProductsController : Controller
 
         if (model.PrimaryImage != null)
         {
-            var uploadsFolder =
-                Path.Combine(
-                    webHost.WebRootPath,
-                    "uploads",
-                    "products");
+            var allowedExtensions =
+                new[] { ".jpg", ".jpeg", ".png", ".webp" };
 
-            Directory.CreateDirectory(
-                uploadsFolder);
+            var extension =
+                Path.GetExtension(model.PrimaryImage.FileName)
+                    .ToLowerInvariant();
 
-            var fileName =
-                $"{Guid.NewGuid()}{Path.GetExtension(model.PrimaryImage.FileName)}";
+            if (!allowedExtensions.Contains(extension))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    await _langService.T("InvalidImageFormat"));
 
-            var filePath =
-                Path.Combine(
-                    uploadsFolder,
-                    fileName);
+                model.Categories =
+                    await _apiService.GetCategoriesAsync();
 
-            using var stream =
-                new FileStream(
-                    filePath,
-                    FileMode.Create);
+                return View(model);
+            }
 
-            await model.PrimaryImage.CopyToAsync(stream);
+            if (model.PrimaryImage.Length >
+                5 * 1024 * 1024)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    await _langService.T("ImageTooLarge"));
 
-            model.ImageUrl =
-                $"/uploads/products/{fileName}";
+                model.Categories =
+                    await _apiService.GetCategoriesAsync();
+
+                return View(model);
+            }
         }
 
         await _apiService.UpdateProductAsync(

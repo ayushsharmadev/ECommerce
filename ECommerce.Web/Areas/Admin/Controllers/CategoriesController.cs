@@ -1,4 +1,5 @@
 ﻿using ECommerce.Web.Services;
+using ECommerce.Web.ViewModels.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,19 +19,63 @@ public class CategoriesController : Controller
     public async Task<IActionResult> Index()
     {
         var model = await _apiService.GetAdminCategoriesAsync();
-
         return View(model);
     }
 
     [HttpGet]
     public IActionResult Create()
     {
-        return View();
+        return View(new AdminCategoryViewModel
+        {
+            IsActive = true
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(AdminCategoryViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await _apiService.CreateCategoryAsync(model);
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
-    public IActionResult Edit(long id)
+    public async Task<IActionResult> Edit(long id)
     {
-        return View();
+        var category =
+            await _apiService
+                .GetCategoryAsync(id);
+
+        if (category == null)
+            return RedirectToAction(nameof(Index));
+
+        return View(category);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+    long id,
+    AdminCategoryViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        await _apiService
+            .UpdateCategoryAsync(id, model);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(long id)
+    {
+        await _apiService.DeleteCategoryAsync(id);
+        return RedirectToAction(nameof(Index));
     }
 }

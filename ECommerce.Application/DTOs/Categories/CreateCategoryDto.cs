@@ -13,4 +13,6 @@ public class CreateCategoryDto
     public string Slug { get; set; } = string.Empty;
 
     public long? ParentCategoryId { get; set; }
+
+    public bool IsActive { get; set; } = true;
 }

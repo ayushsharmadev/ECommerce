@@ -1,25 +1,56 @@
-﻿@inject ECommerce.Web.Services.LocalizationService L
-
+﻿@model ECommerce.Web.ViewModels.Admin.TranslationEditorViewModel
+@inject ECommerce.Web.Services.LocalizationService L
 @{
     Layout = "_AdminLayout";
+    ViewData["Title"] = await L.T("AddTranslation");
 }
-
 <div class="admin-page-header">
-
-    <h2>
-
-        @(await L.T("AddTranslation"))
-
-    </h2>
-
-</div>
-
-<div class="card admin-card">
-
-    <div class="card-body">
-
-        COMING SOON
-
+    <div>
+        <h2>@(await L.T("AddTranslation"))</h2>
+        <p class="text-muted">@(await L.T("ManageLocalization"))</p>
     </div>
-
+    <a asp-action="Index" class="btn btn-outline-secondary">@(await L.T("Back"))</a>
 </div>
+<div class="card admin-card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form asp-action="CreateTranslation" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="LanguageId" class="form-label">@(await L.T("Language"))</label>
+                    <select asp-for="LanguageId" class="form-select">
+                        <option value="0">@(await L.T("SelectLanguage"))</option>
+                        @foreach (var language in Model.Languages)
+                        {
+                            <option value="@language.Id">@language.Name (@language.CultureCode)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="LanguageId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LanguageKeyId" class="form-label">@(await L.T("KeyName"))</label>
+                    <select asp-for="LanguageKeyId" class="form-select">
+                        <option value="0">@(await L.T("SelectKey"))</option>
+                        @foreach (var key in Model.LanguageKeys)
+                        {
+                            <option value="@key.Id">@key.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="LanguageKeyId" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Value" class="form-label">@(await L.T("TranslationValue"))</label>
+                    <textarea asp-for="Value" class="form-control" rows="5" maxlength="4000"></textarea>
+                    <span asp-validation-for="Value" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary">@(await L.T("Cancel"))</a>
+                <button type="submit" class="btn btn-primary px-4">@(await L.T("Save"))</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

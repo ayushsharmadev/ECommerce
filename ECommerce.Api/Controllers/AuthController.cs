@@ -36,6 +36,10 @@ public class AuthController : ControllerBase
         if (result is null)
             return Unauthorized();
 
+        if (!string.IsNullOrWhiteSpace(result.ErrorMessage))
+            return BadRequest(result);
+
+
         return Ok(result);
     }
 

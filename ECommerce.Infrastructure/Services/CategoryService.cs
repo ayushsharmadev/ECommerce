@@ -24,7 +24,8 @@ public class CategoryService : ICategoryService
                 Id = x.Id,
                 Name = x.Name,
                 Slug = x.Slug,
-                ParentCategoryId = x.ParentCategoryId
+                ParentCategoryId = x.ParentCategoryId,
+                IsActive = x.IsActive
             })
             .ToListAsync();
     }
@@ -37,7 +38,7 @@ public class CategoryService : ICategoryService
             Name = dto.Name,
             Slug = dto.Slug,
             ParentCategoryId = dto.ParentCategoryId,
-            IsActive = true,
+            IsActive = dto.IsActive,
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -63,9 +64,42 @@ public class CategoryService : ICategoryService
                 Id = x.Id,
                 Name = x.Name,
                 Slug = x.Slug,
-                ParentCategoryId = x.ParentCategoryId
+                ParentCategoryId = x.ParentCategoryId,
+                IsActive = x.IsActive
             })
             .FirstOrDefaultAsync();
     }
 
+    public async Task UpdateAsync(
+    long id,
+    CreateCategoryDto dto)
+    {
+        var category =
+            await _context.Categories
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (category == null)
+            return;
+
+        category.Name = dto.Name;
+        category.Slug = dto.Slug;
+        category.ParentCategoryId = dto.ParentCategoryId;
+        category.IsActive = dto.IsActive;
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(long id)
+    {
+        var category =
+            await _context.Categories
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (category == null)
+            return;
+
+        category.IsDeleted = true;
+
+        await _context.SaveChangesAsync();
+    }
 }

@@ -176,4 +176,52 @@ public class AdminController : ControllerBase
 
         return Ok(order);
     }
+
+    [HttpGet("translations/{id:long}")]
+    public async Task<IActionResult> GetTranslation(long id)
+    {
+        var translation = await _service.GetTranslationByIdAsync(id);
+        if (translation == null)
+            return NotFound();
+        return Ok(translation);
+    }
+
+    [HttpPost("translations")]
+    public async Task<IActionResult> CreateTranslation([FromBody] SaveTranslationDto dto)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        var error = await _service.CreateTranslationAsync(dto);
+        if (error != null)
+            return BadRequest(new { ErrorKey = error });
+
+        return Ok();
+    }
+
+    [HttpPut("translations/{id:long}")]
+    public async Task<IActionResult> UpdateTranslation(long id, [FromBody] SaveTranslationDto dto)
+    {
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        var error = await _service.UpdateTranslationAsync(id, dto);
+        if (error == "TranslationNotFound")
+            return NotFound(new { ErrorKey = error });
+        if (error != null)
+            return BadRequest(new { ErrorKey = error });
+
+        return NoContent();
+    }
+
+    [HttpGet("translations/page")]
+    public async Task<IActionResult> GetTranslationsPage(
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 20,
+    [FromQuery] string? search = null,
+    [FromQuery] long? languageId = null)
+    {
+        var result = await _service.GetTranslationsPageAsync(page, pageSize, search, languageId);
+        return Ok(result);
+    }
 }

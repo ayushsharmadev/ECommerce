@@ -82,6 +82,13 @@ public class AdminService : IAdminService
 
     public async Task CreateProductAsync(CreateProductDto dto)
     {
+        var skuExists = await _context.Products.AnyAsync(x => x.SKU == dto.SKU);
+
+        if (skuExists)
+        {
+            throw new Exception(
+                "SkuAlreadyExists");
+        }
 
         var product = new Product
         {
@@ -420,5 +427,148 @@ public class AdminService : IAdminService
                     }).ToList()
             })
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<TranslationEditorDto?> GetTranslationByIdAsync(long id)
+    {
+        return await _context.Translations.AsNoTracking()
+            .Where(x => x.Id == id && !x.IsDeleted)
+            .Select(x => new TranslationEditorDto
+            {
+                Id = x.Id,
+                LanguageId = x.LanguageId,
+                LanguageKeyId = x.LanguageKeyId,
+                Value = x.Value
+            }).FirstOrDefaultAsync();
+    }
+
+    public async Task<string?> CreateTranslationAsync(SaveTranslationDto dto)
+    {
+        dto.Value = dto.Value?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(dto.Value))
+            return "TranslationValueRequired";
+
+        var languageExists = await _context.Languages
+            .AnyAsync(x => x.Id == dto.LanguageId && !x.IsDeleted && x.IsActive);
+        var keyExists = await _context.LanguageKeys
+            .AnyAsync(x => x.Id == dto.LanguageKeyId && !x.IsDeleted);
+
+        if (!languageExists || !keyExists)
+            return "InvalidTranslationSelection";
+
+        var existing = await _context.Translations
+            .FirstOrDefaultAsync(x => x.LanguageId == dto.LanguageId && x.LanguageKeyId == dto.LanguageKeyId);
+
+        if (existing != null)
+        {
+            if (!existing.IsDeleted)
+                return "TranslationAlreadyExists";
+            existing.Value = dto.Value;
+            existing.IsDeleted = false;
+        }
+        else
+        {
+            _context.Translations.Add(new ECommerce.Domain.Entities.Translation
+            {
+                LanguageId = dto.LanguageId,
+                LanguageKeyId = dto.LanguageKeyId,
+                Value = dto.Value,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<string?> UpdateTranslationAsync(long id, SaveTranslationDto dto)
+    {
+        dto.Value = dto.Value?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(dto.Value))
+            return "TranslationValueRequired";
+
+        var translation = await _context.Translations
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (translation == null)
+            return "TranslationNotFound";
+
+        var languageExists = await _context.Languages
+            .AnyAsync(x => x.Id == dto.LanguageId && !x.IsDeleted && x.IsActive);
+        var keyExists = await _context.LanguageKeys
+            .AnyAsync(x => x.Id == dto.LanguageKeyId && !x.IsDeleted);
+
+        if (!languageExists || !keyExists)
+            return "InvalidTranslationSelection";
+
+        var duplicate = await _context.Translations.AnyAsync(x =>
+            x.Id != id && x.LanguageId == dto.LanguageId &&
+            x.LanguageKeyId == dto.LanguageKeyId);
+
+        if (duplicate)
+            return "TranslationAlreadyExists";
+
+        translation.LanguageId = dto.LanguageId;
+        translation.LanguageKeyId = dto.LanguageKeyId;
+        translation.Value = dto.Value;
+
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<TranslationPageDto> GetTranslationsPageAsync(int page, int pageSize, string? search, long? languageId)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 10, 50);
+        search = search?.Trim();
+
+        var query =
+            from t in _context.Translations.AsNoTracking()
+            join l in _context.Languages.AsNoTracking() on t.LanguageId equals l.Id
+            join k in _context.LanguageKeys.AsNoTracking() on t.LanguageKeyId equals k.Id
+            where !t.IsDeleted && !l.IsDeleted && !k.IsDeleted
+            select new
+            {
+                t.Id,
+                t.Value,
+                LanguageId = l.Id,
+                LanguageName = l.Name,
+                KeyName = k.Name
+            };
+
+        if (languageId.HasValue && languageId.Value > 0)
+            query = query.Where(x => x.LanguageId == languageId.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(x =>
+                x.KeyName.Contains(search) ||
+                x.Value.Contains(search) ||
+                x.LanguageName.Contains(search));
+
+        var total = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Min(page, totalPages);
+
+        var items = await query
+            .OrderBy(x => x.KeyName)
+            .ThenBy(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new AdminTranslationDto
+            {
+                Id = x.Id,
+                LanguageName = x.LanguageName,
+                KeyName = x.KeyName,
+                Value = x.Value
+            })
+            .ToListAsync();
+
+        return new TranslationPageDto
+        {
+            Items = items,
+            TotalCount = total,
+            Page = page,
+            PageSize = pageSize
+        };
     }
 }
