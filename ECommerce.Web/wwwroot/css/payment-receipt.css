@@ -1,0 +1,250 @@
+﻿/* ==========================================
+   PAYMENT RECEIPT - PAGE FOUNDATION
+========================================== */
+* {
+    box-sizing: border-box
+}
+
+body {
+    font-family: Arial,Helvetica,sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    margin: 0;
+    padding: 35px 16px
+}
+
+.receipt-wrapper {
+    max-width: 820px;
+    margin: auto
+}
+
+.receipt {
+    background: #fff;
+    border-radius: 22px;
+    padding: 42px;
+    box-shadow: 0 20px 60px rgba(15,23,42,.08)
+}
+/* ==========================================
+   RECEIPT TOP ACTIONS
+========================================== */
+.receipt-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px
+}
+
+.receipt-print-btn {
+    background: #2563eb;
+    border: 0;
+    border-radius: 12px;
+    color: #fff;
+    padding: 12px 22px;
+    font-weight: 700;
+    cursor: pointer
+}
+
+    .receipt-print-btn:hover {
+        background: #1d4ed8
+    }
+
+.receipt-back {
+    color: #475569;
+    text-decoration: none;
+    font-weight: 600
+}
+/* ==========================================
+   RECEIPT HEADER
+========================================== */
+.receipt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #e2e8f0
+}
+
+.receipt-brand {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+    color: #2563eb
+}
+
+.receipt-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 15px 0 0
+}
+
+.receipt-paid {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #dcfce7;
+    color: #166534;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800
+}
+/* ==========================================
+   RECEIPT INFORMATION
+========================================== */
+.receipt-info {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 24px;
+    margin: 32px 0
+}
+
+.receipt-info-item small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 7px
+}
+
+.receipt-info-item strong {
+    font-size: 14px;
+    overflow-wrap: anywhere
+}
+
+.receipt-section-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 30px 0 15px
+}
+/* ==========================================
+   RECEIPT PRODUCTS TABLE
+========================================== */
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+    .receipt-table th {
+        text-align: left;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 15px
+    }
+
+    .receipt-table td {
+        padding: 17px 15px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px
+    }
+
+        .receipt-table th:last-child, .receipt-table td:last-child {
+            text-align: right
+        }
+
+.receipt-product-name {
+    font-weight: 700
+}
+
+.receipt-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #eff6ff;
+    border-radius: 14px;
+    padding: 22px;
+    margin-top: 30px
+}
+
+.receipt-summary-label {
+    color: #475569;
+    font-weight: 600
+}
+
+.receipt-summary-value {
+    color: #1d4ed8;
+    font-size: 25px;
+    font-weight: 800
+}
+
+.receipt-footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 30px
+}
+/* ==========================================
+   RECEIPT MOBILE RESPONSIVENESS
+========================================== */
+@media(max-width:600px) {
+    .receipt {
+        padding: 22px
+    }
+
+    .receipt-header {
+        flex-direction: column
+    }
+
+    .receipt-title {
+        font-size: 23px
+    }
+
+    .receipt-info {
+        grid-template-columns: 1fr;
+        gap: 18px
+    }
+
+    .receipt-toolbar {
+        flex-wrap: wrap
+    }
+
+    .receipt-summary-value {
+        font-size: 20px
+    }
+
+    .receipt-table th, .receipt-table td {
+        padding: 12px 7px;
+        font-size: 12px
+    }
+}
+/* ==========================================
+   RECEIPT PRINT / SAVE AS PDF
+========================================== */
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm
+    }
+
+    body {
+        background: #fff;
+        padding: 0
+    }
+
+    .receipt-wrapper {
+        max-width: none
+    }
+
+    .receipt {
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0
+    }
+
+    .receipt-toolbar {
+        display: none !important
+    }
+
+    .receipt-info-item, .receipt-summary, .receipt-table tr {
+        break-inside: avoid
+    }
+
+    .receipt-paid, .receipt-summary {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact
+    }
+}

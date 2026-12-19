@@ -1,0 +1,86 @@
+﻿@model ECommerce.Web.ViewModels.Order.OrderDetailsViewModel
+@inject ECommerce.Web.Services.LocalizationService L
+@{
+    Layout = null;
+    ViewData["Title"] = await L.T("PaymentReceipt");
+    var payment = Model.Payment;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] - ECommerce</title>
+    <link rel="stylesheet" href="~/css/payment-receipt.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="receipt-wrapper">
+        <div class="receipt-toolbar">
+            <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="receipt-back">
+                ← @(await L.T("Back"))
+            </a>
+            <button type="button" id="printReceiptButton" class="receipt-print-btn">
+                @(await L.T("SaveAsPdf"))
+            </button>
+        </div>
+        <main class="receipt">
+            <header class="receipt-header">
+                <div>
+                    <div class="receipt-brand">ECommerce</div>
+                    <h1 class="receipt-title">@(await L.T("PaymentReceipt"))</h1>
+                </div>
+                <div class="receipt-paid">
+                    <span aria-hidden="true">✓</span>
+                    @(await L.T("PaymentSuccessful"))
+                </div>
+            </header>
+            <section class="receipt-info">
+                <div class="receipt-info-item">
+                    <small>@(await L.T("Order"))</small>
+                    <strong>#@Model.Id</strong>
+                </div>
+                <div class="receipt-info-item">
+                    <small>@(await L.T("PaymentReference"))</small>
+                    <strong>@payment?.GatewayPaymentId</strong>
+                </div>
+                <div class="receipt-info-item">
+                    <small>@(await L.T("OrderedOn"))</small>
+                    <strong>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</strong>
+                </div>
+                <div class="receipt-info-item">
+                    <small>@(await L.T("PaymentDate"))</small>
+                    <strong>@payment?.PaidAtUtc?.ToString("dd MMM yyyy HH:mm") UTC</strong>
+                </div>
+            </section>
+            <h2 class="receipt-section-title">@(await L.T("OrderedProducts"))</h2>
+            <table class="receipt-table">
+                <thead>
+                    <tr>
+                        <th>@(await L.T("ProductName"))</th>
+                        <th>@(await L.T("Quantity"))</th>
+                        <th>@(await L.T("Price"))</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="receipt-product-name">@item.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>₹@item.TotalPrice.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="receipt-summary">
+                <span class="receipt-summary-label">@(await L.T("TotalAmount"))</span>
+                <strong class="receipt-summary-value">₹@Model.TotalAmount.ToString("N2")</strong>
+            </div>
+            <footer class="receipt-footer">
+                <p>@(await L.T("PaymentSecurityNotice"))</p>
+            </footer>
+        </main>
+    </div>
+    <script src="~/js/payment-receipt.js" asp-append-version="true"></script>
+</body>
+</html>

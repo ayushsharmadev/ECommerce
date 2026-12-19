@@ -47,6 +47,64 @@
 
     </div>
 
+    @* =========================================
+   CUSTOMER PAYMENT STATUS
+========================================= *@
+
+    @if (Model.Payment?.IsPaid == true)
+    {
+        <div class="payment-result payment-result-success">
+            <div class="payment-result-icon">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="payment-result-content">
+                <h4>@(await L.T("PaymentSuccessful"))</h4>
+                <p>@(await L.T("PaymentSuccessfulMessage"))</p>
+                <div class="payment-result-meta">
+                    <span>@(await L.T("PaymentReference"))</span>
+                    <strong>@Model.Payment.GatewayPaymentId</strong>
+                </div>
+            </div>
+            <div class="payment-result-actions">
+                <a asp-controller="Orders" asp-action="Receipt" asp-route-id="@Model.Id" class="btn btn-success">
+                    <i class="bi bi-receipt me-2"></i>@(await L.T("DownloadReceipt"))
+                </a>
+            </div>
+        </div>
+    }
+    else if (Model.Payment?.PaymentStatus == "InitializationFailed" ||
+             Model.Payment?.PaymentStatus == "Failed")
+    {
+        <div class="payment-result payment-result-failed">
+            <div class="payment-result-icon">
+                <i class="bi bi-exclamation-circle-fill"></i>
+            </div>
+            <div class="payment-result-content">
+                <h4>@(await L.T("PaymentFailed"))</h4>
+                <p>@(await L.T("PaymentFailedMessage"))</p>
+            </div>
+        </div>
+    }
+    else if (Model.Payment?.PaymentStatus == "Created" ||
+             Model.Payment?.PaymentStatus == "Initializing" ||
+             Model.Status == "PendingPayment" ||
+             (Model.Payment?.PaymentStatus == "Captured" && Model.Payment.IsPaid == false))
+    {
+        <div class="payment-result payment-result-pending">
+            <div class="payment-result-icon">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="payment-result-content">
+                <h4>@(await L.T("PaymentPendingVerification"))</h4>
+                <p>@(await L.T("PaymentPendingMessage"))</p>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-warning btn-sm mt-2">
+                    <i class="bi bi-arrow-clockwise me-1"></i>@(await L.T("RefreshPaymentStatus"))
+                </a>
+            </div>
+        </div>
+    }
+
+
     <div class="card shadow-sm border-0 mb-4">
 
         <div class="card-body">
@@ -88,35 +146,12 @@
                 </div>
             }
 
-            @if (Model.ExpectedDeliveryDate.HasValue)
-            {
-                <div>
 
-                    <strong>
-
-                        @(await L.T("ExpectedDelivery"))
-
-                    </strong>
-
-                    :
-
-                    @Model.ExpectedDeliveryDate
-                    .Value
-                    .ToString("dd MMM yyyy")
-
-                </div>
-            }
-
-            @if (Model.Status != "Delivered" && Model.ExpectedDeliveryDate.HasValue)
+            @if (Model.Status != "Delivered" && Model.Status != "Cancelled" && Model.ExpectedDeliveryDate.HasValue)
             {
                 <div class="text-muted">
-
-                    @(await L.T("ExpectedDelivery"))
-
-                    :
-
+                    <strong>@(await L.T("ExpectedDelivery")):</strong>
                     @Model.ExpectedDeliveryDate.Value.ToString("dd MMM yyyy")
-
                 </div>
             }
 

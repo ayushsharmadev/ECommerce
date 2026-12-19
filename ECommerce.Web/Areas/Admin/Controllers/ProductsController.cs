@@ -118,58 +118,75 @@ public class ProductsController : Controller
         return View(model);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(long id, AdminCreateProductViewModel model)
-    {
-        if (!ModelState.IsValid)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(long id, AdminEditProductViewModel model)
         {
-            model.Categories =
-                await _apiService.GetCategoriesAsync();
+            if (!ModelState.IsValid)
+            {
+                model.Categories =
+                    await _apiService.GetCategoriesAsync();
 
+                return View(model);
+            }
+
+            if (model.PrimaryImage != null)
+            {
+                var allowedExtensions =
+                    new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+                var extension =
+                    Path.GetExtension(model.PrimaryImage.FileName)
+                        .ToLowerInvariant();
+
+                if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        await _langService.T("InvalidImageFormat"));
+
+                    model.Categories =
+                        await _apiService.GetCategoriesAsync();
+
+                    return View(model);
+                }
+
+                if (model.PrimaryImage.Length >
+                    5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        await _langService.T("ImageTooLarge"));
+
+                    model.Categories =
+                        await _apiService.GetCategoriesAsync();
+
+                    return View(model);
+                }
+            }
+
+        try
+        {
+            await _apiService.UpdateProductAsync(id, model);
+            TempData["SuccessKey"] = "ProductUpdatedSuccessfully";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (HttpRequestException ex)
+        {
+            if (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                ModelState.AddModelError(string.Empty,
+                    await _langService.T("ProductUpdateConflict"));
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty,
+                    await _langService.T("ProductUpdateFailed"));
+            }
+
+            model.Categories = await _apiService.GetCategoriesAsync();
             return View(model);
         }
-
-        if (model.PrimaryImage != null)
-        {
-            var allowedExtensions =
-                new[] { ".jpg", ".jpeg", ".png", ".webp" };
-
-            var extension =
-                Path.GetExtension(model.PrimaryImage.FileName)
-                    .ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-            {
-                ModelState.AddModelError(
-                    string.Empty,
-                    await _langService.T("InvalidImageFormat"));
-
-                model.Categories =
-                    await _apiService.GetCategoriesAsync();
-
-                return View(model);
-            }
-
-            if (model.PrimaryImage.Length >
-                5 * 1024 * 1024)
-            {
-                ModelState.AddModelError(
-                    string.Empty,
-                    await _langService.T("ImageTooLarge"));
-
-                model.Categories =
-                    await _apiService.GetCategoriesAsync();
-
-                return View(model);
-            }
-        }
-
-        await _apiService.UpdateProductAsync(
-            id,
-            model);
-
-        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]

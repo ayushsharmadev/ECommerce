@@ -48,21 +48,9 @@ public class CartController : ControllerBase
     }
 
     [HttpPost("checkout")]
-    public async Task<ActionResult<OrderDto>>
- Checkout(
-     CheckoutDto dto)
+    public IActionResult Checkout()
     {
-        var userId = long.Parse(
-            User.FindFirstValue(
-                ClaimTypes.NameIdentifier)!);
-
-        var order =
-            await _cartService
-                .CheckoutAsync(
-                    userId,
-                    dto.AddressId);
-
-        return Ok(order);
+        return StatusCode(StatusCodes.Status410Gone);
     }
 
     [HttpPut("update")]

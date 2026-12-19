@@ -9,10 +9,12 @@ namespace ECommerce.Web.Controllers;
 public class CheckoutController : Controller
 {
     private readonly ApiService _apiService;
+    private readonly LocalizationService _localizer;
 
-    public CheckoutController(ApiService apiService)
+    public CheckoutController(ApiService apiService, LocalizationService localizer)
     {
         _apiService = apiService;
+        _localizer = localizer;
     }
 
     [HttpGet]
@@ -25,8 +27,7 @@ public class CheckoutController : Controller
         {
             Addresses = addresses,
             TotalAmount = cart?.GrandTotal ?? 0,
-            SelectedAddressId = addresses
-                .FirstOrDefault(x => x.IsDefault)?.Id ?? 0
+            SelectedAddressId = addresses.FirstOrDefault(x => x.IsDefault)?.Id ?? 0
         };
 
         return View(model);
@@ -38,20 +39,39 @@ public class CheckoutController : Controller
     {
         if (model.SelectedAddressId <= 0)
         {
-            ModelState.AddModelError(string.Empty, "Please select a delivery address.");
+            ModelState.AddModelError(string.Empty, await _localizer.T("SelectDeliveryAddress"));
             model.Addresses = await _apiService.GetAddressesAsync();
-            var cart = await _apiService.GetCartAsync();
-            model.TotalAmount = cart?.GrandTotal ?? 0;
+            model.TotalAmount = (await _apiService.GetCartAsync())?.GrandTotal ?? 0;
             return View("Index", model);
         }
 
-        await _apiService.CheckoutAsync(model.SelectedAddressId);
-        return RedirectToAction(nameof(Success));
+        try
+        {
+            var payment = await _apiService.StartGatewayPaymentAsync(model.SelectedAddressId);
+            return View("Pay", payment);
+        }
+        catch (HttpRequestException)
+        {
+            ModelState.AddModelError(string.Empty, await _localizer.T("PaymentInitializationFailed"));
+            model.Addresses = await _apiService.GetAddressesAsync();
+            model.TotalAmount = (await _apiService.GetCartAsync())?.GrandTotal ?? 0;
+            return View("Index", model);
+        }
     }
 
-    [HttpGet]
-    public IActionResult Success()
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> VerifyPayment(string gatewayOrderId, string gatewayPaymentId, string signature, long orderId)
     {
-        return View();
+        var success = await _apiService.VerifyGatewayPaymentAsync(gatewayOrderId, gatewayPaymentId, signature);
+
+        if (!success)
+            return BadRequest(new { ErrorKey = "PaymentVerificationFailed" });
+
+        return Ok(new
+        {
+            Success = true,
+            RedirectUrl = Url.Action("Details", "Orders", new { id = orderId })
+        });
     }
 }

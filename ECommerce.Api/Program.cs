@@ -1,6 +1,7 @@
 using ECommerce.Api.Middleware;
 using ECommerce.Application.Interfaces;
 using ECommerce.Infrastructure.Extensions;
+using ECommerce.Infrastructure.Payments;
 using ECommerce.Infrastructure.Persistence;
 using ECommerce.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -137,6 +138,21 @@ builder.Services.AddHttpClient<
     AllowAutoRedirect = false,
     UseCookies = false
 });
+
+builder.Services.AddHttpClient<IRazorpayGateway, RazorpayGateway>(client =>
+{
+    client.BaseAddress = new Uri("https://api.razorpay.com/");
+    client.Timeout = TimeSpan.FromSeconds(20);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    AllowAutoRedirect = false,
+    UseCookies = false
+});
+
+builder.Services.AddOptions<RazorpayOptions>()
+    .Bind(builder.Configuration.GetSection(RazorpayOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 

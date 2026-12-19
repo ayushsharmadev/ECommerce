@@ -1,4 +1,6 @@
-﻿namespace ECommerce.Web.ViewModels.Admin;
+﻿using ECommerce.Web.ViewModels.Order;
+
+namespace ECommerce.Web.ViewModels.Admin;
 
 public class AdminOrderDetailsViewModel
 {
@@ -19,4 +21,6 @@ public class AdminOrderDetailsViewModel
     public string? ShippingAddress { get; set; }
 
     public List<AdminOrderItemViewModel> Items { get; set; } = [];
+
+    public OrderPaymentStatusViewModel? Payment { get; set; }
 }

@@ -306,3 +306,131 @@
         margin-top: 10px;
     }
 }
+
+
+/* ==========================================
+   CUSTOMER PAYMENT RESULT CARD
+========================================== */
+.payment-result {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 26px;
+    margin-bottom: 28px;
+    border-radius: 22px;
+    border: 1px solid transparent;
+    box-shadow: 0 12px 35px rgba(15,23,42,.05);
+}
+
+.payment-result-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    font-size: 1.9rem;
+    flex-shrink: 0;
+}
+
+.payment-result-content {
+    flex: 1;
+    min-width: 0
+}
+
+    .payment-result-content h4 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 8px
+    }
+
+    .payment-result-content p {
+        margin: 0;
+        color: #475569;
+        line-height: 1.6
+    }
+
+.payment-result-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: .85rem;
+    overflow-wrap: anywhere
+}
+
+    .payment-result-meta strong {
+        font-weight: 800
+    }
+
+.payment-result-actions {
+    flex-shrink: 0
+}
+
+    .payment-result-actions .btn {
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-weight: 700
+    }
+/* ==========================================
+   PAYMENT SUCCESS STATE
+========================================== */
+.payment-result-success {
+    background: #f0fdf4;
+    border-color: #bbf7d0
+}
+
+    .payment-result-success .payment-result-icon {
+        background: #dcfce7;
+        color: #15803d
+    }
+
+    .payment-result-success h4 {
+        color: #166534
+    }
+/* ==========================================
+   PAYMENT FAILURE STATE
+========================================== */
+.payment-result-failed {
+    background: #fef2f2;
+    border-color: #fecaca
+}
+
+    .payment-result-failed .payment-result-icon {
+        background: #fee2e2;
+        color: #b91c1c
+    }
+
+    .payment-result-failed h4 {
+        color: #991b1b
+    }
+/* ==========================================
+   PAYMENT PENDING STATE
+========================================== */
+.payment-result-pending {
+    background: #fffbeb;
+    border-color: #fde68a
+}
+
+    .payment-result-pending .payment-result-icon {
+        background: #fef3c7;
+        color: #92400e
+    }
+
+    .payment-result-pending h4 {
+        color: #92400e
+    }
+/* ==========================================
+   PAYMENT RESULT RESPONSIVE
+========================================== */
+@media(max-width:768px) {
+    .payment-result {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px
+    }
+
+    .payment-result-actions, .payment-result-actions .btn {
+        width: 100%
+    }
+}

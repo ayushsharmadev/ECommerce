@@ -19,4 +19,6 @@ public class OrderDetailsViewModel
     public DateTime? ExpectedDeliveryDate { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
+
+    public OrderPaymentStatusViewModel? Payment { get; set; }
 }

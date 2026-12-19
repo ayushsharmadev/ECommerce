@@ -16,39 +16,9 @@ public class PaymentService : IPaymentService
         _context = context;
     }
 
-    public async Task<PaymentDto> CreatePaymentAsync(
-        CreatePaymentDto dto)
+    public Task<PaymentDto> CreatePaymentAsync(CreatePaymentDto dto)
     {
-        var order = await _context.Orders
-            .FirstOrDefaultAsync(x =>
-                x.Id == dto.OrderId);
-
-        if (order == null)
-        {
-            throw new Exception("Order not found.");
-        }
-
-        var payment = new Payment
-        {
-            OrderId = dto.OrderId,
-            Amount = dto.Amount,
-            Status = "Paid",
-            ProviderReference =
-                Guid.NewGuid().ToString(),
-            CreatedAtUtc = DateTime.UtcNow
-        };
-
-        _context.Payments.Add(payment);
-
-        await _context.SaveChangesAsync();
-
-        return new PaymentDto
-        {
-            Id = payment.Id,
-            OrderId = payment.OrderId,
-            Amount = payment.Amount,
-            Status = payment.Status
-        };
+        throw new NotSupportedException("Legacy payment creation is disabled. Use verified gateway payments.");
     }
 
     public async Task<List<PaymentDto>> GetPaymentsAsync()

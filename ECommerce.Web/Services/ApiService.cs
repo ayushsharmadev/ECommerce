@@ -8,6 +8,7 @@ using ECommerce.Web.ViewModels.Address;
 using ECommerce.Web.ViewModels.Admin;
 using ECommerce.Web.ViewModels.Cart;
 using ECommerce.Web.ViewModels.Category;
+using ECommerce.Web.ViewModels.CheckOut;
 using ECommerce.Web.ViewModels.Localization;
 using ECommerce.Web.ViewModels.Order;
 using ECommerce.Web.ViewModels.Product;
@@ -252,10 +253,26 @@ public class ApiService
         await _httpClient.DeleteAsync($"api/admin/products/{id}");
     }
 
-    public async Task UpdateProductAsync(long id, AdminCreateProductViewModel model)
+    public async Task UpdateProductAsync(long id, AdminEditProductViewModel model)
     {
         SetAuthorizationHeader();
-        await _httpClient.PutAsJsonAsync($"api/admin/products/{id}", model);
+
+        using var response = await _httpClient.PutAsJsonAsync(
+            $"api/admin/products/{id}",
+            new
+            {
+                model.CategoryId,
+                model.Name,
+                model.Description,
+                model.Price,
+                model.StockQuantity,
+                model.SKU,
+                model.DiscountPercentage,
+                model.IsFeatured,
+                model.ImageUrl
+            });
+
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task<List<AdminTranslationViewModel>> GetTranslationsAsync()
@@ -522,5 +539,57 @@ public class ApiService
             ?? throw new InvalidOperationException(
                 "Unable to retrieve language translation status.");
     }
+
+    public async Task<PaymentCheckoutViewModel> StartGatewayPaymentAsync(long addressId)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.PostAsJsonAsync(
+            "api/payments/start",
+            new { AddressId = addressId });
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<PaymentCheckoutViewModel>()
+            ?? throw new InvalidOperationException("InvalidGatewayResponse");
+    }
+
+    public async Task<bool> VerifyGatewayPaymentAsync(string gatewayOrderId, string gatewayPaymentId, string signature)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.PostAsJsonAsync(
+            "api/payments/verify",
+            new
+            {
+                GatewayOrderId = gatewayOrderId,
+                GatewayPaymentId = gatewayPaymentId,
+                Signature = signature
+            });
+
+        if (response.IsSuccessStatusCode)
+            return true;
+
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            return false;
+
+        response.EnsureSuccessStatusCode();
+        return false;
+    }
+
+    public async Task<OrderPaymentStatusViewModel?> GetOrderPaymentStatusAsync(long orderId)
+    {
+        SetAuthorizationHeader();
+
+        using var response = await _httpClient.GetAsync($"api/payments/orders/{orderId}/status");
+
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<OrderPaymentStatusViewModel>();
+    }
+
 
 }

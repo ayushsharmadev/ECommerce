@@ -33,5 +33,7 @@ namespace ECommerce.Domain.Entities
         public bool IsDefault { get; set; }
 
         public DateTime CreatedAtUtc { get; set; }
+
+        public bool IsDeleted { get; set; }
     }
 }

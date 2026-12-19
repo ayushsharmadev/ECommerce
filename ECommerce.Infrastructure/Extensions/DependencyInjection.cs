@@ -33,6 +33,9 @@ public static class DependencyInjection
         services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<IAdminLanguageService, AdminLanguageService>();
         services.AddScoped<IGoogleTranslateImportService, GoogleTranslateImportService>();
+        services.AddScoped<IPendingCheckoutService, PendingCheckoutService>();
+        services.AddScoped<IPaymentConfirmationService, PaymentConfirmationService>();
+        services.AddScoped<IOrderPaymentQueryService, OrderPaymentQueryService>();
         services.AddStackExchangeRedisCache(options =>
         {
             options.Configuration =

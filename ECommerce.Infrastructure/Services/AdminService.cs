@@ -163,13 +163,37 @@ public class AdminService : IAdminService
 
     public async Task UpdateProductAsync(long id, CreateProductDto dto)
     {
+        if (id <= 0)
+            throw new ArgumentException("InvalidProduct");
 
-        var product = await _context.Products.Include(x => x.Inventory).FirstOrDefaultAsync(x => x.Id == id);
+        if (dto.StockQuantity < 0)
+            throw new ArgumentException("InvalidStockQuantity");
+
+        if (dto.Price <= 0)
+            throw new ArgumentException("InvalidProductPrice");
+
+        dto.SKU = dto.SKU?.Trim().ToUpperInvariant() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(dto.SKU))
+            throw new ArgumentException("SkuRequired");
+
+        if (dto.SKU.Length > 100)
+            throw new ArgumentException("InvalidSku");
+
+        var product = await _context.Products
+            .Include(x => x.Inventory)
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
 
         if (product == null)
-            return;
+            throw new KeyNotFoundException("ProductNotFound");
 
-        product.Name = dto.Name;
+        var skuExists = await _context.Products
+            .AnyAsync(x => x.Id != id && x.SKU == dto.SKU && !x.IsDeleted);
+
+        if (skuExists)
+            throw new InvalidOperationException("SkuAlreadyExists");
+
+        product.Name = dto.Name.Trim();
         product.Description = dto.Description;
         product.Price = dto.Price;
         product.SKU = dto.SKU;
@@ -177,26 +201,34 @@ public class AdminService : IAdminService
         product.CategoryId = dto.CategoryId;
         product.DiscountPercentage = dto.DiscountPercentage;
 
-        if (product.Inventory != null)
+        if (product.Inventory == null)
         {
-            product.Inventory.QuantityAvailable =
-                dto.StockQuantity;
+            product.Inventory = new Inventory
+            {
+                ProductId = product.Id,
+                QuantityAvailable = dto.StockQuantity,
+                ReservedQuantity = 0,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+        }
+        else
+        {
+            product.Inventory.QuantityAvailable = dto.StockQuantity;
         }
 
         if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
         {
-            var image =
-                await _context.ProductImages.FirstOrDefaultAsync(x => x.ProductId == product.Id);
+            var image = await _context.ProductImages
+                .FirstOrDefaultAsync(x => x.ProductId == product.Id && x.IsPrimary);
 
             if (image == null)
             {
-                _context.ProductImages.Add(
-                    new ProductImage
-                    {
-                        ProductId = product.Id,
-                        ImageUrl = dto.ImageUrl,
-                        IsPrimary = true
-                    });
+                _context.ProductImages.Add(new ProductImage
+                {
+                    ProductId = product.Id,
+                    ImageUrl = dto.ImageUrl,
+                    IsPrimary = true
+                });
             }
             else
             {
@@ -206,7 +238,6 @@ public class AdminService : IAdminService
 
         await _context.SaveChangesAsync();
     }
-
 
     public async Task DeleteProductAsync(long id)
     {

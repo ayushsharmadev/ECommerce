@@ -22,15 +22,37 @@ public class OrdersController : Controller
         return View(orders);
     }
 
+    [HttpGet]
     public async Task<IActionResult> Details(int id)
+    {
+        var model = await _apiService.GetOrderByIdAsync(id);
+
+        if (model == null)
+            return NotFound();
+
+        model.Payment = await _apiService.GetOrderPaymentStatusAsync(id);
+
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Receipt(int id)
     {
         var order = await _apiService.GetOrderByIdAsync(id);
 
         if (order == null)
-        {
             return NotFound();
-        }
+
+        var payment = await _apiService.GetOrderPaymentStatusAsync(id);
+
+        if (payment == null || !payment.IsPaid)
+            return NotFound();
+
+        order.Payment = payment;
+
+        Response.Headers.CacheControl = "no-store";
 
         return View(order);
     }
+
 }

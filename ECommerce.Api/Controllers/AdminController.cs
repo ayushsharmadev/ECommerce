@@ -3,6 +3,7 @@ using ECommerce.Application.DTOs.Orders;
 using ECommerce.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace ECommerce.Api.Controllers;
@@ -56,16 +57,32 @@ public class AdminController : ControllerBase
     }
 
     [HttpPut("products/{id:long}")]
-    public async Task<IActionResult> UpdateProduct(
-        long id,
-        [FromBody] CreateProductDto dto)
+    public async Task<IActionResult> UpdateProduct(long id, [FromBody] CreateProductDto dto)
     {
         if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
 
-        await _service.UpdateProductAsync(id, dto);
-
-        return NoContent();
+        try
+        {
+            await _service.UpdateProductAsync(id, dto);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { ErrorKey = "ProductNotFound" });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { ErrorKey = ex.Message });
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "SkuAlreadyExists")
+        {
+            return Conflict(new { ErrorKey = "SkuAlreadyExists" });
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { ErrorKey = "InventoryConcurrencyConflict" });
+        }
     }
 
     [HttpDelete("products/{id:long}")]
