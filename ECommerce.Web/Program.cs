@@ -26,12 +26,23 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddHttpClient<ApiService>(
-    client =>
-    {
-        client.BaseAddress =
-            new Uri("https://localhost:7075/");
-    });
+// Local Development: Reads "https://localhost:7075/" from appsettings.Development.json
+// Azure Production: Overridden automatically by Azure Environment Variable "ApiSettings__BaseUrl"
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"];
+
+// Fallback for local testing if appsettings.Development.json is missing:
+// var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "https://localhost:7075/";
+
+if (string.IsNullOrWhiteSpace(apiBaseUrl))
+{
+    throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
+}
+
+builder.Services.AddHttpClient<ApiService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+
 
 builder.Services.AddHttpContextAccessor();
 
