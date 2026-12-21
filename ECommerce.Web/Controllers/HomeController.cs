@@ -7,6 +7,7 @@ using ECommerce.Web.ViewModels.Wishlist;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace ECommerce.Web.Controllers;
 
@@ -14,42 +15,79 @@ namespace ECommerce.Web.Controllers;
 public class HomeController : Controller
 {
     private readonly ApiService _apiService;
+    private readonly ILogger<HomeController> _logger;
 
-    public HomeController(ApiService apiService) => _apiService = apiService;
+    public HomeController(ApiService apiService, ILogger<HomeController> logger)
+    {
+        _apiService = apiService;
+        _logger = logger;
+    }
 
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var productsTask = _apiService.GetAsync<PagedResult<ProductViewModel>>("api/products");
-        var categoriesTask = _apiService.GetCategoriesAsync();
-        var wishlistTask = User.Identity?.IsAuthenticated == true
-            ? _apiService.GetWishlistAsync()
-            : Task.FromResult<List<WishlistItemViewModel>>([]);
+        var products = await LoadOptionalAsync(
+            () => _apiService.GetAsync<PagedResult<ProductViewModel>>("api/products"),
+            "Products");
 
-        await Task.WhenAll(productsTask, categoriesTask, wishlistTask);
+        var categories = await LoadOptionalAsync(
+            () => _apiService.GetCategoriesAsync(),
+            "Categories");
 
-        var wishlistedIds = wishlistTask.Result?
-            .Select(w => w.ProductId)
+        var wishlist = User.Identity?.IsAuthenticated == true
+            ? await LoadOptionalAsync(() => _apiService.GetWishlistAsync(), "Wishlist")
+            : null;
+
+        var wishlistedIds = wishlist?
+            .Select(x => x.ProductId)
             .ToHashSet() ?? [];
 
-        var featuredProducts = productsTask.Result?.Items
+        var featuredProducts = products?.Items?
             .Where(x => x.IsFeatured)
-            .Select(p =>
-            {
-                p.IsWishlisted = wishlistedIds.Contains(p.Id);
-                return p;
-            })
             .ToList() ?? [];
+
+        foreach (var product in featuredProducts)
+            product.IsWishlisted = wishlistedIds.Contains(product.Id);
 
         var model = new HomeViewModel
         {
             FeaturedProducts = featuredProducts,
-            FeaturedCategories = categoriesTask.Result.Take(6).ToList()
+            FeaturedCategories = categories?.Take(6).ToList() ?? []
         };
+
+        ViewBag.HomeDataUnavailable = products == null || categories == null;
 
         return View(model);
     }
 
+    private async Task<T?> LoadOptionalAsync<T>(Func<Task<T?>> loader, string source)
+    {
+        try
+        {
+            return await loader();
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Home optional data unavailable: {Source}", source);
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogWarning(ex, "Home optional data request timed out: {Source}", source);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogWarning(ex, "Home optional data response invalid: {Source}", source);
+        }
+
+        return default;
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error() =>
-        View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel
+        {
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+        });
+    }
 }

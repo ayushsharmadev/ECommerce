@@ -6,6 +6,8 @@
 
 <head>
 
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
     <meta charset="utf-8" />
 
     <title>@ViewData["Title"]</title>
@@ -16,16 +18,17 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <link rel="stylesheet"
-          href="~/css/admin.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+
 
 </head>
 
 <body>
 
     <div class="admin-wrapper">
+        <div class="admin-backdrop" id="adminBackdrop" hidden></div>
 
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="@(await L.T("AdminNavigation"))">
 
             <div class="admin-logo">
 
@@ -52,74 +55,40 @@
             <ul>
 
                 <li>
-                    <a asp-area="Admin"
-                       asp-controller="Dashboard"
-                       asp-action="Index">
-
-                        <i class="bi bi-speedometer2"></i>
-
-                        @(await L.T("Dashboard"))
-
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" title="@(await L.T("Dashboard"))">
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                        <span class="admin-nav-label">@(await L.T("Dashboard"))</span>
                     </a>
                 </li>
 
                 <li>
-                 
-                        <a asp-area="Admin"
-                           asp-controller="Products"
-                           asp-action="Index">
-                        <i class="bi bi-box"></i>
-
-                        @(await L.T("Products"))
-
+                    <a asp-area="Admin" asp-controller="Products" asp-action="Index" title="@(await L.T("Products"))">
+                        <i class="bi bi-box" aria-hidden="true"></i>
+                        <span class="admin-nav-label">@(await L.T("Products"))</span>
                     </a>
                 </li>
-
                 <li>
-                    <a asp-area="Admin"
-                       asp-controller="Categories"
-                       asp-action="Index">
-
-                        <i class="bi bi-grid"></i>
-
-                        @(await L.T("Categories"))
-
+                    <a asp-area="Admin" asp-controller="Categories" asp-action="Index" title="@(await L.T("Categories"))">
+                        <i class="bi bi-grid" aria-hidden="true"></i>
+                        <span class="admin-nav-label">@(await L.T("Categories"))</span>
                     </a>
                 </li>
-
                 <li>
-                    <a asp-area="Admin"
-                       asp-controller="Orders"
-                       asp-action="Index">
-
-                        <i class="bi bi-bag"></i>
-
-                        @(await L.T("Orders"))
-
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" title="@(await L.T("Orders"))">
+                        <i class="bi bi-bag" aria-hidden="true"></i>
+                        <span class="admin-nav-label">@(await L.T("Orders"))</span>
                     </a>
                 </li>
-
                 <li>
-                    <a asp-area="Admin"
-                       asp-controller="Users"
-                       asp-action="Index">
-
-                        <i class="bi bi-people"></i>
-
-                        @(await L.T("Users"))
-
+                    <a asp-area="Admin" asp-controller="Users" asp-action="Index" title="@(await L.T("Users"))">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span class="admin-nav-label">@(await L.T("Users"))</span>
                     </a>
                 </li>
-
                 <li>
-                    <a asp-area="Admin"
-                       asp-controller="Localization"
-                       asp-action="Index">
-
-                        <i class="bi bi-globe2"></i>
-
-                        @(await L.T("Localization"))
-
+                    <a asp-area="Admin" asp-controller="Localization" asp-action="Index" title="@(await L.T("Localization"))">
+                        <i class="bi bi-translate" aria-hidden="true"></i>
+                        <span class="admin-nav-label">@(await L.T("Localization"))</span>
                     </a>
                 </li>
 
@@ -142,6 +111,15 @@
         <div class="admin-content">
 
             <div class="admin-header">
+
+                <button type="button" id="adminSidebarToggle"
+                        class="admin-sidebar-toggle"
+                        aria-controls="adminSidebar"
+                        aria-expanded="true"
+                        aria-label="@(await L.T("ToggleNavigation"))"
+                        title="@(await L.T("ToggleNavigation"))">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
 
                 <div>
 
@@ -219,7 +197,9 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"> </script>
-    <script src="~/js/admin.js"></script>
+    <script src="~/js/Admin/admin.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/admin-language-import.js" asp-append-version="true"></script>
+
 
     @await RenderSectionAsync("Scripts", false)
 

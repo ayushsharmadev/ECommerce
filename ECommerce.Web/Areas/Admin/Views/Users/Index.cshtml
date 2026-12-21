@@ -26,128 +26,151 @@
 
     <div class="card-body">
 
-        <table class="table">
+        <div class="table-responsive admin-users-table">
 
-            <thead>
+            <table class="table table-hover align-middle">
 
-                <tr>
+                <thead>
 
-                    <th>Id</th>
-
-                    <th>@(await L.T("Email"))</th>
-
-                    <th>@(await L.T("Orders"))</th>
-
-                    <th>@(await L.T("Addresses"))</th>
-
-                    <th>@(await L.T("Status"))</th>
-
-                    <th>@(await L.T("Role"))</th>
-
-                    <th>@(await L.T("Actions"))</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                @foreach (var item in Model)
-                {
                     <tr>
 
-                        <td>
-                            @item.Id
-                        </td>
+                        <th>Id</th>
 
-                        <td>
-                            @item.Email
-                        </td>
+                        <th>@(await L.T("Email"))</th>
 
-                        <td>
-                            @item.OrderCount
-                        </td>
+                        <th>@(await L.T("Orders"))</th>
 
-                        <td>
-                            @item.AddressCount
-                        </td>
-                        <td>
+                        <th>@(await L.T("Addresses"))</th>
 
-                            @if (item.IsActive)
-                            {
-                                <span class="badge bg-success">
+                        <th>@(await L.T("Status"))</th>
 
-                                    @(await L.T("Active"))
+                        <th>@(await L.T("Role"))</th>
 
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-danger">
+                        <th>@(await L.T("Actions"))</th>
 
-                                    @(await L.T("Inactive"))
+                    </tr>
 
-                                </span>
-                            }
+                </thead>
 
-                        </td>
-                        <td>
+                <tbody>
 
-                            @if (item.IsAdmin)
-                            {
-                                <span class="badge bg-primary">
+                    @foreach (var item in Model)
+                    {
+                        <tr>
 
-                                    @(await L.T("Admin"))
+                            <td>
+                                @item.Id
+                            </td>
 
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">
+                            <td>
+                                @item.Email
+                            </td>
 
-                                    @(await L.T("Customer"))
+                            <td>
+                                @item.OrderCount
+                            </td>
 
-                                </span>
-                            }
+                            <td>
+                                @item.AddressCount
+                            </td>
+                            <td>
 
-                        </td>
-
-                        <td>
-                            <form asp-action="ToggleStatus"
-                                  method="post"
-                                  class="d-inline">
-                                <input type="hidden" name="id" value="@item.Id" />
-                                <button type="submit" class="btn btn-warning btn-sm">
-                                    @(await L.T("ToggleStatus"))
-                                </button>
-                            </form>
-
-                            <form asp-action="MakeAdmin"
-                                  method="post"
-                                  class="d-inline">
-                                <input type="hidden" name="id" value="@item.Id" />
-
-                                @if (item.IsAdmin)
+                                @if (item.IsActive)
                                 {
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        @(await L.T("RemoveAdmin"))
-                                    </button>
+                                    <span class="badge bg-success">
+
+                                        @(await L.T("Active"))
+
+                                    </span>
                                 }
                                 else
                                 {
-                                    <button type="submit" class="btn btn-primary btn-sm">
-                                        @(await L.T("MakeAdmin"))
-                                    </button>
+                                    <span class="badge bg-danger">
+
+                                        @(await L.T("Inactive"))
+
+                                    </span>
                                 }
-                            </form>
-                        </td>
 
-                    </tr>
-                }
+                            </td>
+                            <td>
 
-            </tbody>
+                                @if (item.IsAdmin)
+                                {
+                                    <span class="badge bg-primary">
 
-        </table>
+                                        @(await L.T("Admin"))
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+
+                                        @(await L.T("Customer"))
+
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+                                <div class="admin-user-actions-cell">
+
+                                    <form asp-action="ToggleStatus"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@item.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-warning btn-sm">
+
+                                            @(await L.T("ToggleStatus"))
+
+                                        </button>
+
+                                    </form>
+
+                                    <form asp-action="MakeAdmin"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@item.Id" />
+
+                                        @if (item.IsAdmin)
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+
+                                                @(await L.T("RemoveAdmin"))
+
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-sm">
+
+                                                @(await L.T("MakeAdmin"))
+
+                                            </button>
+                                        }
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+        </div>
 
     </div>
 

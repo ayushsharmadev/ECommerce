@@ -6,6 +6,16 @@
     ViewData["Title"] = await L.T("Home");
 }
 
+@if (ViewBag.HomeDataUnavailable == true)
+{
+    <div class="container pt-3">
+        <div class="alert alert-info home-service-alert" role="status">
+            <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+            @(await L.T("ServiceTemporarilyUnavailable"))
+        </div>
+    </div>
+}
+
 <section class="hero-section">
 
     <div class="hero-blur hero-blur-1"></div>
@@ -118,17 +128,25 @@
         </div>
 
         <div class="row g-4">
-
-            @foreach (var product in Model.FeaturedProducts)
+            @if (Model.FeaturedProducts.Any())
             {
-                <div class="col-lg-4">
-
-                    <partial name="_ProductCard"
-                             model="product" />
-
+                @foreach (var product in Model.FeaturedProducts)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <partial name="_ProductCard" model="product" />
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="home-empty-state">
+                        <i class="bi bi-bag-x" aria-hidden="true"></i>
+                        <h3>@(await L.T("NoProductsAvailable"))</h3>
+                        <p>@(await L.T("ExploreProductsLater"))</p>
+                    </div>
                 </div>
             }
-
         </div>
 
     </div>
@@ -156,41 +174,34 @@
         </div>
 
         <div class="row g-4">
-
-            @foreach (var category in Model.FeaturedCategories)
+            @if (Model.FeaturedCategories.Any())
             {
-                <div class="col-lg-4 col-md-6">
-
-                    <div class="category-card">
-
-                        <div class="category-icon">
-
-                            <i class="bi bi-grid-fill"></i>
-
+                @foreach (var category in Model.FeaturedCategories)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="bi bi-grid-fill" aria-hidden="true"></i>
+                            </div>
+                            <h3>@category.Name</h3>
+                            <p class="mb-3">@category.Description</p>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id" class="btn btn-primary">
+                                @(await L.T("ExploreNow"))
+                            </a>
                         </div>
-
-                        <h3>
-                            @category.Name
-                        </h3>
-
-                        <p class="mb-3">
-                            @category.Description
-                        </p>
-
-                        <a asp-controller="Products"
-                           asp-action="Index"
-                           asp-route-categoryId="@category.Id"
-                           class="btn btn-primary">
-
-                            @(await L.T("ExploreNow"))
-
-                        </a>
-
                     </div>
-
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="home-empty-state">
+                        <i class="bi bi-grid" aria-hidden="true"></i>
+                        <h3>@(await L.T("NoCategoriesAvailable"))</h3>
+                        <p>@(await L.T("ExploreProductsLater"))</p>
+                    </div>
                 </div>
             }
-
         </div>
 
     </div>

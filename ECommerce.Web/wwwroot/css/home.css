@@ -430,4 +430,390 @@ RESPONSIVE
     background: linear-gradient( 135deg, #2563EB, #8B5CF6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-}   
+}
+
+/* ==========================================
+   HOME PAGE - RESPONSIVE TEXT PROTECTION
+========================================== */
+.home-page,
+.home-hero,
+.hero-content,
+.hero-text,
+.home-section,
+.home-section-header,
+.product-card,
+.product-info {
+    min-width: 0;
+    max-width: 100%;
+}
+
+    .home-page h1,
+    .home-page h2,
+    .home-page h3,
+    .home-page h4,
+    .home-hero h1,
+    .home-hero h2,
+    .home-section-header h2,
+    .product-card h3,
+    .product-card h4 {
+        max-width: 100%;
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
+
+    .home-page p,
+    .home-hero p,
+    .product-card p,
+    .product-name {
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
+
+    .home-page img,
+    .home-hero img,
+    .product-card img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .home-page .row > *,
+    .home-section .row > * {
+        min-width: 0;
+    }
+
+    /* ==========================================
+   HOME - RESPONSIVE TYPOGRAPHY
+========================================== */
+    .home-hero h1,
+    .hero-title {
+        font-size: clamp(2rem,4.5vw,4rem);
+        line-height: 1.15;
+        letter-spacing: -.025em;
+        overflow-wrap: break-word;
+    }
+
+    .home-section h2,
+    .section-title {
+        font-size: clamp(1.5rem,3vw,2.5rem);
+        line-height: 1.25;
+        overflow-wrap: break-word;
+    }
+
+/* ==========================================
+   HOME - MOBILE LAYOUT
+========================================== */
+@media(max-width:480px) {
+    .home-page,
+    .home-section {
+        max-width: 100%;
+    }
+
+    .home-hero,
+    .hero-content {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+        .home-hero h1,
+        .hero-title {
+            font-size: clamp(1.75rem,8vw,2.4rem);
+            line-height: 1.18;
+            letter-spacing: -.02em;
+        }
+
+    .home-section h2,
+    .section-title {
+        font-size: clamp(1.4rem,6vw,1.85rem);
+    }
+
+    .home-page .container,
+    .home-page .container-fluid {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .product-card {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+        .product-card .btn {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+}
+
+/* ==========================================
+   HOME - VERY SMALL SCREENS
+========================================== */
+@media(max-width:360px) {
+    .home-hero h1,
+    .hero-title {
+        font-size: 1.7rem;
+    }
+
+    .home-section h2,
+    .section-title {
+        font-size: 1.35rem;
+    }
+}
+
+/* ==========================================
+   HOME PAGE - EMPTY STATE
+========================================== */
+.home-empty-state {
+    text-align: center;
+    background: #fff;
+    padding: 48px 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    max-width: 740px;
+    margin: 24px auto;
+}
+
+    .home-empty-state i {
+        display: block;
+        font-size: 2.5rem;
+        color: #64748b;
+        margin-bottom: 16px;
+    }
+
+    .home-empty-state h3 {
+        font-size: clamp(1.25rem,4vw,1.7rem);
+        font-weight: 700;
+        overflow-wrap: break-word;
+    }
+
+    .home-empty-state p {
+        color: #64748b;
+        margin: 12px 0 0;
+        overflow-wrap: break-word;
+    }
+
+/* ==========================================
+   HOME HERO - RESPONSIVE CONTENT
+========================================== */
+.hero-section {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+    .hero-section .container,
+    .hero-section .row,
+    .hero-section [class*="col-"] {
+        min-width: 0;
+    }
+
+.hero-title {
+    font-size: clamp(2rem,5vw,4.5rem);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+    overflow-wrap: break-word;
+    white-space: normal;
+    max-width: 100%;
+}
+
+.hero-description {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    line-height: 1.7;
+}
+
+.hero-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 100%;
+}
+
+    .hero-actions .hero-btn {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+.hero-image-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.hero-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+}
+
+/* ==========================================
+   HOME SECTION TITLES
+========================================== */
+.featured-products,
+.featured-categories,
+.trust-section,
+.cta-section {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.section-header,
+.category-card,
+.trust-card,
+.cta-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+    .section-header h2,
+    .gradient-heading,
+    .category-card h3,
+    .trust-card h4,
+    .cta-card h2 {
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
+
+    .section-header h2,
+    .gradient-heading,
+    .cta-card h2 {
+        font-size: clamp(1.5rem,3.5vw,2.7rem);
+        line-height: 1.2;
+    }
+
+    .category-card p,
+    .trust-card p,
+    .cta-card p {
+        overflow-wrap: break-word;
+    }
+
+/* ==========================================
+   HOME FLOATING STATISTICS
+========================================== */
+.hero-floating-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 100%;
+}
+
+    .hero-floating-stats .stat-card {
+        min-width: 0;
+        flex: 1 1 120px;
+    }
+
+        .hero-floating-stats .stat-card span {
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+
+/* ==========================================
+   HOME EMPTY STATES
+========================================== */
+.home-empty-state {
+    text-align: center;
+    background: #fff;
+    padding: 45px 20px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+    .home-empty-state i {
+        display: block;
+        font-size: 2.5rem;
+        color: #64748b;
+        margin-bottom: 15px;
+    }
+
+    .home-empty-state h3 {
+        font-size: clamp(1.25rem,4vw,1.65rem);
+        font-weight: 700;
+        overflow-wrap: break-word;
+    }
+
+    .home-empty-state p {
+        color: #64748b;
+        margin: 10px 0 0;
+    }
+
+.home-service-alert {
+    border-radius: 14px;
+    font-size: .9rem;
+}
+
+/* ==========================================
+   HOME MOBILE 320PX - 480PX
+========================================== */
+@media(max-width:480px) {
+    .hero-section .row {
+        min-height: auto !important;
+        padding-top: 50px;
+        padding-bottom: 45px;
+    }
+
+    .hero-title {
+        font-size: clamp(1.75rem,7.5vw,2.2rem);
+        line-height: 1.18;
+        letter-spacing: -.02em;
+    }
+
+    .hero-description {
+        font-size: .95rem;
+        line-height: 1.65;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .hero-actions .hero-btn {
+            width: 100%;
+            text-align: center;
+        }
+
+    .hero-floating-stats {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+        .hero-floating-stats .stat-card {
+            width: 100%;
+            min-width: 0;
+        }
+
+    .section-header h2,
+    .gradient-heading,
+    .cta-card h2 {
+        font-size: clamp(1.4rem,6vw,1.85rem);
+    }
+
+    .featured-products,
+    .featured-categories,
+    .trust-section,
+    .cta-section {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+/* ==========================================
+   HOME VERY SMALL DEVICES
+========================================== */
+@media(max-width:360px) {
+    .hero-title {
+        font-size: 1.7rem;
+    }
+
+    .hero-floating-stats {
+        grid-template-columns: minmax(0,1fr);
+    }
+}

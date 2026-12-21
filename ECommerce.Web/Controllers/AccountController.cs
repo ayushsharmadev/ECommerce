@@ -17,11 +17,14 @@ public class AccountController : Controller
     private readonly LocalizationService _localizer;
     private readonly IWebHostEnvironment _environment;
 
-    public AccountController(ApiService apiService, IWebHostEnvironment environment, LocalizationService localization)
+    private readonly ILogger<AccountController> _logger;
+
+    public AccountController(ApiService apiService, IWebHostEnvironment environment, ILogger<AccountController> logger, LocalizationService localizer)
     {
         _apiService = apiService;
         _environment = environment;
-        _localizer = localization;
+        _logger = logger;
+        _localizer = localizer;
     }
 
     [AllowAnonymous]
@@ -39,7 +42,18 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var result = await _apiService.LoginAsync(model);
+        ECommerce.Web.Models.Authentication.AuthResponse? result;
+
+        try
+        {
+            result = await _apiService.LoginAsync(model);
+        }
+        catch (Exception ex) when (ApiAvailability.IsUnavailable(ex))
+        {
+            _logger.LogWarning(ex, "Authentication service unavailable");
+            ModelState.AddModelError(string.Empty, await _localizer.T("LoginServiceUnavailable"));
+            return View(model);
+        }
 
         if (result is null)
         {
@@ -115,11 +129,22 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var result = await _apiService.RegisterAsync(model);
+        ECommerce.Web.Models.Authentication.AuthResponse? result;
 
-        if (result is null)
+        try
         {
-            ModelState.AddModelError(string.Empty, "Registration failed.");
+            result = await _apiService.RegisterAsync(model);
+        }
+        catch (Exception ex) when (ApiAvailability.IsUnavailable(ex))
+        {
+            _logger.LogWarning(ex, "Registration service unavailable");
+            ModelState.AddModelError(string.Empty, await _localizer.T("RegistrationServiceUnavailable"));
+            return View(model);
+        }
+
+        if (result == null)
+        {
+            ModelState.AddModelError(string.Empty, await _localizer.T("RegistrationFailed"));
             return View(model);
         }
 
@@ -154,7 +179,16 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        await _apiService.ForgotPasswordAsync(model);
+        try
+        {
+            await _apiService.ForgotPasswordAsync(model);
+        }
+        catch (Exception ex) when (ApiAvailability.IsUnavailable(ex))
+        {
+            _logger.LogWarning(ex, "Password reset request unavailable");
+            ModelState.AddModelError(string.Empty, await _localizer.T("ServiceTemporarilyUnavailable"));
+            return View(model);
+        }
 
         TempData["Success"] = "Reset token generated.";
         return RedirectToAction(nameof(Login));
@@ -183,11 +217,20 @@ public class AccountController : Controller
 
         if (model.NewPassword != model.ConfirmPassword)
         {
-            ModelState.AddModelError("", "Passwords do not match.");
+            ModelState.AddModelError(string.Empty, await _localizer.T("PasswordsDoNotMatch"));
             return View(model);
         }
 
-        await _apiService.ResetPasswordAsync(model);
+        try
+        {
+            await _apiService.ResetPasswordAsync(model);
+        }
+        catch (Exception ex) when (ApiAvailability.IsUnavailable(ex))
+        {
+            _logger.LogWarning(ex, "Password reset service unavailable");
+            ModelState.AddModelError(string.Empty, await _localizer.T("ServiceTemporarilyUnavailable"));
+            return View(model);
+        }
 
         TempData["Success"] = "Password reset successful.";
         return RedirectToAction(nameof(Login));

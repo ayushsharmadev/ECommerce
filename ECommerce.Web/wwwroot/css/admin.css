@@ -238,9 +238,9 @@
 ===================================== */
 
 .table-card {
-    background: wh*te;
+    background: white;
     border-radius: 20px;
-    *verflow: hidden;
+    overflow: hidden;
     box-shadow: 0 15px 35px rgba(0,0,0,.05);
 }
 
@@ -589,4 +589,260 @@
     .translation-progress-statistics span {
         color: #cbd5e1;
     }
+}
+
+/* ==========================================
+   ADMIN SIDEBAR - RESPONSIVE FOUNDATION
+========================================== */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+    min-width: 0;
+}
+
+.admin-sidebar {
+    width: 260px;
+    flex: 0 0 260px;
+    min-width: 0;
+    transition: width .25s ease,flex-basis .25s ease,transform .25s ease;
+}
+
+.admin-content {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+}
+
+    .admin-content .table-responsive {
+        max-width: 100%;
+    }
+
+.admin-sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+    .admin-sidebar a i {
+        width: 22px;
+        flex-shrink: 0;
+        text-align: center;
+        font-size: 1.15rem;
+    }
+
+.admin-nav-label {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.admin-logo {
+    min-width: 0;
+}
+
+    .admin-logo .logo-title,
+    .admin-logo .logo-subtitle {
+        white-space: nowrap;
+    }
+
+/* ==========================================
+   ADMIN SIDEBAR - TOGGLE BUTTON
+========================================== */
+.admin-sidebar-toggle {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 12px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+    .admin-sidebar-toggle:hover {
+        background: #f1f5f9;
+    }
+
+    .admin-sidebar-toggle:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* ==========================================
+   ADMIN SIDEBAR - DESKTOP COLLAPSED
+========================================== */
+@media(min-width:768px) {
+    .admin-wrapper.sidebar-collapsed .admin-sidebar {
+        width: 78px;
+        flex-basis: 78px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .admin-wrapper.sidebar-collapsed .admin-nav-label,
+    .admin-wrapper.sidebar-collapsed .admin-logo .logo-title,
+    .admin-wrapper.sidebar-collapsed .admin-logo .logo-subtitle {
+        display: none;
+    }
+
+    .admin-wrapper.sidebar-collapsed .admin-sidebar a {
+        justify-content: center;
+        padding: 12px;
+    }
+
+        .admin-wrapper.sidebar-collapsed .admin-sidebar a i {
+            width: auto;
+        }
+
+    .admin-wrapper.sidebar-collapsed .admin-logo {
+        justify-content: center;
+    }
+}
+
+/* ==========================================
+   ADMIN SIDEBAR - MOBILE DRAWER
+========================================== */
+@media(max-width:767.98px) {
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(280px,85vw);
+        max-width: 85vw;
+        height: 100dvh;
+        z-index: 1050;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        flex-basis: auto;
+        box-shadow: 12px 0 35px rgba(0,0,0,.2);
+    }
+
+    .admin-wrapper.sidebar-mobile-open .admin-sidebar {
+        transform: translateX(0);
+    }
+
+    .admin-content {
+        width: 100%;
+        padding: 16px;
+    }
+
+    .admin-header {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .admin-backdrop:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        display: block;
+        background: rgba(15,23,42,.55);
+        z-index: 1040;
+    }
+
+    body.admin-drawer-open {
+        overflow: hidden;
+    }
+}
+
+/* ==========================================
+   ADMIN SIDEBAR - BACKDROP
+========================================== */
+.admin-backdrop[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   ADMIN SIDEBAR - REDUCED MOTION
+========================================== */
+@media(prefers-reduced-motion:reduce) {
+    .admin-sidebar {
+        transition: none;
+    }
+}
+
+
+/* ==========================================
+   ADMIN USERS - RESPONSIVE TABLE
+========================================== */
+
+.admin-users-table {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+    .admin-users-table table {
+        min-width: 760px;
+        margin-bottom: 0;
+    }
+
+    .admin-users-table td,
+    .admin-users-table th {
+        vertical-align: middle;
+    }
+
+        .admin-users-table td:nth-child(2) {
+            overflow-wrap: anywhere;
+        }
+
+/* ==========================================
+   USER ACTION BUTTONS
+========================================== */
+
+.admin-user-actions-cell {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+    .admin-user-actions-cell form {
+        margin: 0;
+    }
+
+    .admin-user-actions-cell .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        white-space: nowrap;
+    }
+
+/* ==========================================
+   MOBILE USER ACTIONS
+========================================== */
+
+@media (max-width: 767.98px) {
+
+    .admin-users-table {
+        border-radius: 12px;
+    }
+
+    .admin-user-actions-cell {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+        .admin-user-actions-cell form {
+            width: 100%;
+        }
+
+        .admin-user-actions-cell .btn {
+            width: 100%;
+        }
 }

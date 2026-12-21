@@ -113,10 +113,13 @@ public class ApiService
 
     public async Task<AuthResponse?> RegisterAsync(RegisterViewModel model)
     {
-        var response = await _httpClient.PostAsJsonAsync("api/auth/register", model);
+        using var response = await _httpClient.PostAsJsonAsync("api/auth/register", model);
 
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode == System.Net.HttpStatusCode.BadRequest ||
+           response.StatusCode == System.Net.HttpStatusCode.Conflict)
             return null;
+
+        response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<AuthResponse>();
     }
@@ -134,12 +137,14 @@ public class ApiService
 
     public async Task ForgotPasswordAsync(ForgotPasswordViewModel model)
     {
-        await _httpClient.PostAsJsonAsync("api/auth/forgot-password", model);
+        using var response = await _httpClient.PostAsJsonAsync("api/auth/forgot-password", model);
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task ResetPasswordAsync(ResetPasswordViewModel model)
     {
-        await _httpClient.PostAsJsonAsync("api/auth/reset-password", model);
+        using var response = await _httpClient.PostAsJsonAsync("api/auth/reset-password", model);
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task<ProfileViewModel?> GetProfileAsync()
@@ -589,6 +594,28 @@ public class ApiService
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<OrderPaymentStatusViewModel>();
+    }
+
+    public async Task<T?> TryGetAsync<T>(string endpoint, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.GetAsync(endpoint, cancellationToken);
+            if (!response.IsSuccessStatusCode) return default;
+            return await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            return default;
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return default;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return default;
+        }
     }
 
 
