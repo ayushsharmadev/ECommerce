@@ -1,8 +1,11 @@
-﻿namespace ECommerce.Web.ViewModels.Account
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ECommerce.Web.ViewModels.Account;
+
+public sealed class ForgotPasswordViewModel
 {
-    public class ForgotPasswordViewModel
-    {
-        public string Email { get; set; }
-            = string.Empty;
-    }
+    [Required]
+    [EmailAddress]
+    [MaxLength(256)]
+    public string Email { get; set; } = string.Empty;
 }

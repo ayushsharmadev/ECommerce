@@ -1,8 +1,10 @@
-﻿using ECommerce.Application.DTOs.Admin;
+﻿using ECommerce.Application.Common;
+using ECommerce.Application.DTOs.Admin;
 using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Entities;
 using ECommerce.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace ECommerce.Infrastructure.Services;
 
@@ -10,11 +12,14 @@ public class AdminService : IAdminService
 {
     private readonly ApplicationDbContext _context;
     private readonly IEmailService _emailService;
-        
-    public AdminService(ApplicationDbContext context, IEmailService emailService)
+
+    private readonly ICategoryService _categoryService;
+
+    public AdminService(ApplicationDbContext context, IEmailService emailService, ICategoryService categoryService)
     {
         _context = context;
         _emailService = emailService;
+        _categoryService = categoryService;
     }
 
     public async Task<AdminDashboardDto> GetDashboardAsync()
@@ -42,22 +47,28 @@ public class AdminService : IAdminService
         };
     }
 
-    public async Task<PagedResultDto<AdminProductListDto>> GetProductsAsync(AdminProductFilterDto filter)
+    public async Task<ECommerce.Application.DTOs.Admin.PagedResultDto<AdminProductListDto>> GetProductsAsync(AdminProductFilterDto filter)
     {
+        ArgumentNullException.ThrowIfNull(filter);
 
-        var query = _context.Products.Where(x => !x.IsDeleted).AsQueryable();
+        var page = Math.Max(1, filter.Page);
+        var pageSize = Math.Clamp(filter.PageSize, 1, 100);
+
+        var query = _context.Products.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
-            query = query.Where(x => x.Name.Contains(filter.Search));
+            var search = filter.Search.Trim();
+            query = query.Where(x => x.Name.Contains(search));
         }
 
         var totalCount = await query.CountAsync();
 
         var items = await query
             .OrderBy(x => x.Name)
-            .Skip((filter.Page - 1) * filter.PageSize)
-            .Take(filter.PageSize)
+            .ThenBy(x => x.Id)
+            .Skip((int)Math.Min(((long)page - 1) * pageSize, int.MaxValue))
+            .Take(pageSize)
             .Select(x => new AdminProductListDto
             {
                 Id = x.Id,
@@ -65,68 +76,107 @@ public class AdminService : IAdminService
                 CategoryName = x.Category.Name,
                 Price = x.Price,
                 StockQuantity = x.Inventory != null ? x.Inventory.QuantityAvailable : 0,
-                ImageUrl = x.ProductImages.Select(i => i.ImageUrl).FirstOrDefault(),
+                ImageUrl = x.ProductImages
+                    .OrderBy(i => i.DisplayOrder)
+                    .Select(i => i.ImageUrl)
+                    .FirstOrDefault(),
                 SKU = x.SKU,
                 IsFeatured = x.IsFeatured
             })
             .ToListAsync();
 
-        return new PagedResultDto<AdminProductListDto>
+        return new ECommerce.Application.DTOs.Admin.PagedResultDto<AdminProductListDto>
         {
             Items = items,
             TotalCount = totalCount,
-            Page = filter.Page,
-            PageSize = filter.PageSize
+            Page = page,
+            PageSize = pageSize
         };
     }
 
     public async Task CreateProductAsync(CreateProductDto dto)
     {
-        var skuExists = await _context.Products.AnyAsync(x => x.SKU == dto.SKU);
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var name = dto.Name?.Trim() ?? string.Empty;
+        var sku = dto.SKU?.Trim().ToUpperInvariant() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
+            throw new ArgumentException("InvalidProductName");
+
+        if (string.IsNullOrWhiteSpace(sku) || sku.Length > 100)
+            throw new ArgumentException("InvalidSku");
+
+        if (dto.Price <= 0)
+            throw new ArgumentException("InvalidProductPrice");
+
+        if (dto.StockQuantity < 0)
+            throw new ArgumentException("InvalidStockQuantity");
+
+        if (dto.DiscountPercentage < 0 || dto.DiscountPercentage > 100)
+            throw new ArgumentException("InvalidDiscountPercentage");
+
+        var categoryExists = await _context.Categories
+            .AnyAsync(x => x.Id == dto.CategoryId && !x.IsDeleted && x.IsActive);
+
+        if (!categoryExists)
+            throw new ArgumentException("InvalidCategory");
+
+        var skuExists = await _context.Products
+            .AnyAsync(x => x.SKU == sku);
 
         if (skuExists)
+            throw new ProductOperationException("SkuAlreadyExists");
+
+        var slugBase = string.Join("-",
+            name.ToLowerInvariant()
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        if (string.IsNullOrWhiteSpace(slugBase))
+            throw new ArgumentException("InvalidProductSlug");
+
+        var slug = slugBase;
+        var suffix = 2;
+
+        while (await _context.Products.AnyAsync(x => x.Slug == slug))
         {
-            throw new Exception(
-                "SkuAlreadyExists");
+            slug = $"{slugBase}-{suffix++}";
         }
+
+        var now = DateTime.UtcNow;
 
         var product = new Product
         {
-            Name = dto.Name,
-            Description = dto.Description,
+            Name = name,
+            Description = dto.Description?.Trim() ?? string.Empty,
             Price = dto.Price,
-            SKU = dto.SKU,
+            SKU = sku,
             CategoryId = dto.CategoryId,
+            Slug = slug,
             DiscountPercentage = dto.DiscountPercentage,
             IsFeatured = dto.IsFeatured,
-            Slug = dto.Name.ToLower().Replace(" ", "-")
-
+            IsActive = true,
+            CreatedAtUtc = now,
+            Inventory = new Inventory
+            {
+                QuantityAvailable = dto.StockQuantity,
+                ReservedQuantity = 0,
+                CreatedAtUtc = now
+            }
         };
-
-        _context.Products.Add(product);
-
-        await _context.SaveChangesAsync();
 
         if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
         {
-            _context.ProductImages.Add(
-                new ProductImage
-                {
-                    ProductId = product.Id,
-                    ImageUrl = dto.ImageUrl
-                });
-
-            await _context.SaveChangesAsync();
+            product.ProductImages.Add(new ProductImage
+            {
+                ImageUrl = dto.ImageUrl.Trim(),
+                IsPrimary = true,
+                DisplayOrder = 0,
+                CreatedAtUtc = now
+            });
         }
 
-        var inventory = new Inventory
-        {
-            ProductId = product.Id,
-            QuantityAvailable = dto.StockQuantity
-        };
-
-        _context.Inventories.Add(inventory);
-
+        _context.Products.Add(product);
         await _context.SaveChangesAsync();
     }
 
@@ -163,43 +213,58 @@ public class AdminService : IAdminService
 
     public async Task UpdateProductAsync(long id, CreateProductDto dto)
     {
-        if (id <= 0)
-            throw new ArgumentException("InvalidProduct");
+        ArgumentNullException.ThrowIfNull(dto);
 
-        if (dto.StockQuantity < 0)
-            throw new ArgumentException("InvalidStockQuantity");
+        if (id <= 0)
+            throw new KeyNotFoundException("ProductNotFound");
+
+        var name = dto.Name?.Trim() ?? string.Empty;
+        var sku = dto.SKU?.Trim().ToUpperInvariant() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
+            throw new ArgumentException("InvalidProductName");
+
+        if (string.IsNullOrWhiteSpace(sku) || sku.Length > 100)
+            throw new ArgumentException("InvalidSku");
 
         if (dto.Price <= 0)
             throw new ArgumentException("InvalidProductPrice");
 
-        dto.SKU = dto.SKU?.Trim().ToUpperInvariant() ?? string.Empty;
+        if (dto.StockQuantity < 0)
+            throw new ArgumentException("InvalidStockQuantity");
 
-        if (string.IsNullOrWhiteSpace(dto.SKU))
-            throw new ArgumentException("SkuRequired");
+        if (dto.DiscountPercentage < 0 || dto.DiscountPercentage > 100)
+            throw new ArgumentException("InvalidDiscountPercentage");
 
-        if (dto.SKU.Length > 100)
-            throw new ArgumentException("InvalidSku");
+        var categoryExists = await _context.Categories
+            .AnyAsync(x => x.Id == dto.CategoryId && !x.IsDeleted && x.IsActive);
+
+        if (!categoryExists)
+            throw new ArgumentException("InvalidCategory");
 
         var product = await _context.Products
             .Include(x => x.Inventory)
-            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+            .FirstOrDefaultAsync(x => x.Id == id);
 
         if (product == null)
             throw new KeyNotFoundException("ProductNotFound");
 
         var skuExists = await _context.Products
-            .AnyAsync(x => x.Id != id && x.SKU == dto.SKU && !x.IsDeleted);
+            .AnyAsync(x => x.Id != id && x.SKU == sku);
 
         if (skuExists)
             throw new InvalidOperationException("SkuAlreadyExists");
 
-        product.Name = dto.Name.Trim();
-        product.Description = dto.Description;
+        var now = DateTime.UtcNow;
+
+        product.Name = name;
+        product.Description = dto.Description?.Trim() ?? string.Empty;
         product.Price = dto.Price;
-        product.SKU = dto.SKU;
-        product.IsFeatured = dto.IsFeatured;
+        product.SKU = sku;
         product.CategoryId = dto.CategoryId;
         product.DiscountPercentage = dto.DiscountPercentage;
+        product.IsFeatured = dto.IsFeatured;
+        product.UpdatedAtUtc = now;
 
         if (product.Inventory == null)
         {
@@ -208,31 +273,35 @@ public class AdminService : IAdminService
                 ProductId = product.Id,
                 QuantityAvailable = dto.StockQuantity,
                 ReservedQuantity = 0,
-                CreatedAtUtc = DateTime.UtcNow
+                CreatedAtUtc = now
             };
         }
         else
         {
             product.Inventory.QuantityAvailable = dto.StockQuantity;
+            product.Inventory.UpdatedAtUtc = now;
         }
 
         if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
         {
             var image = await _context.ProductImages
-                .FirstOrDefaultAsync(x => x.ProductId == product.Id && x.IsPrimary);
+                .FirstOrDefaultAsync(x => x.ProductId == id && x.IsPrimary);
 
             if (image == null)
             {
                 _context.ProductImages.Add(new ProductImage
                 {
-                    ProductId = product.Id,
-                    ImageUrl = dto.ImageUrl,
-                    IsPrimary = true
+                    ProductId = id,
+                    ImageUrl = dto.ImageUrl.Trim(),
+                    IsPrimary = true,
+                    DisplayOrder = 0,
+                    CreatedAtUtc = now
                 });
             }
             else
             {
-                image.ImageUrl = dto.ImageUrl;
+                image.ImageUrl = dto.ImageUrl.Trim();
+                image.UpdatedAtUtc = now;
             }
         }
 
@@ -241,12 +310,17 @@ public class AdminService : IAdminService
 
     public async Task DeleteProductAsync(long id)
     {
+        if (id <= 0)
+            return;
+
         var product = await _context.Products.FirstOrDefaultAsync(x => x.Id == id);
 
         if (product == null)
             return;
 
         product.IsDeleted = true;
+        product.DeletedAtUtc = DateTime.UtcNow;
+        product.UpdatedAtUtc = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
     }
@@ -308,15 +382,14 @@ public class AdminService : IAdminService
 
     public async Task CreateCategoryAsync(CreateCategoryDto dto)
     {
-        _context.Categories.Add(
-            new Category
-            {
-                Name = dto.Name,
-                Slug = dto.Slug,
-                IsActive = dto.IsActive
-            });
+        ArgumentNullException.ThrowIfNull(dto);
 
-        await _context.SaveChangesAsync();
+        await _categoryService.CreateAsync(new ECommerce.Application.DTOs.Categories.CreateCategoryDto
+        {
+            Name = dto.Name,
+            Slug = dto.Slug,
+            IsActive = dto.IsActive
+        });
     }
 
     public async Task<List<AdminOrderDto>> GetOrdersAsync()
@@ -385,42 +458,94 @@ public class AdminService : IAdminService
     }
 
 
-    public async Task ToggleUserStatusAsync(
-    long userId)
+    public async Task<string?> ToggleUserStatusAsync(long targetUserId, long currentAdminId)
     {
-        var user =
-            await _context.Users
-                .FirstOrDefaultAsync(x => x.Id == userId);
+        if (targetUserId <= 0 || currentAdminId <= 0)
+            return "InvalidUser";
 
-        if (user == null)
-            return;
+        if (targetUserId == currentAdminId)
+            return "CannotChangeOwnStatus";
 
-        user.IsActive = !user.IsActive;
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var target = await _context.Users.FirstOrDefaultAsync(x => x.Id == targetUserId);
+        if (target == null)
+            return "UserNotFound";
+
+        if (target.IsActive)
+        {
+            var isAdmin = await _context.UserRoles.AnyAsync(x =>
+                x.UserId == targetUserId && x.Role.Name == "Admin");
+
+            if (isAdmin)
+            {
+                var activeAdminCount = await _context.Users.CountAsync(x =>
+                    x.IsActive && x.UserRoles.Any(r => r.Role.Name == "Admin"));
+
+                if (activeAdminCount <= 1)
+                    return "CannotDisableLastAdmin";
+            }
+        }
+
+        target.IsActive = !target.IsActive;
+        target.UpdatedAtUtc = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return null;
     }
 
-    public async Task<bool> ToggleAdminRoleAsync(long targetUserId, long currentAdminId)
+    public async Task<string?> ToggleAdminRoleAsync(long targetUserId, long currentAdminId)
     {
-        if (targetUserId == currentAdminId) return false;
+        if (targetUserId <= 0 || currentAdminId <= 0)
+            return "InvalidUser";
 
-        var adminRole = await _context.Roles
-            .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Name == "Admin");
+        if (targetUserId == currentAdminId)
+            return "CannotChangeOwnRole";
 
-        if (adminRole == null) return false;
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
-        var mapping = await _context.UserRoles
-            .FirstOrDefaultAsync(ur => ur.UserId == targetUserId && ur.RoleId == adminRole.Id);
+        var target = await _context.Users.FirstOrDefaultAsync(x => x.Id == targetUserId);
+        if (target == null)
+            return "UserNotFound";
+
+        var adminRole = await _context.Roles.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Name == "Admin");
+
+        if (adminRole == null)
+            return "AdminRoleNotFound";
+
+        var mapping = await _context.UserRoles.FirstOrDefaultAsync(x =>
+            x.UserId == targetUserId && x.RoleId == adminRole.Id);
 
         if (mapping == null)
-            _context.UserRoles.Add(new UserRole { UserId = targetUserId, RoleId = adminRole.Id });
+        {
+            if (!target.IsActive)
+                return "CannotPromoteInactiveUser";
+
+            _context.UserRoles.Add(new UserRole
+            {
+                UserId = targetUserId,
+                RoleId = adminRole.Id
+            });
+        }
         else
+        {
+            var activeAdminCount = await _context.Users.CountAsync(x =>
+                x.IsActive && x.UserRoles.Any(r => r.RoleId == adminRole.Id));
+
+            if (activeAdminCount <= 1)
+                return "CannotRemoveLastAdmin";
+
             _context.UserRoles.Remove(mapping);
+        }
 
-        return await _context.SaveChangesAsync() > 0;
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return null;
     }
-
     public async Task<AdminOrderDetailsDto?>GetOrderDetailsAsync(long orderId)
     {
         return await _context.Orders

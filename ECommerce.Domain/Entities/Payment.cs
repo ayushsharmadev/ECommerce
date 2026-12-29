@@ -13,4 +13,5 @@ public class Payment : BaseEntity
     public DateTime? VerifiedAtUtc { get; set; }
     public DateTime? RefundedAtUtc { get; set; }
     public Order Order { get; set; } = null!;
+    public Guid? CheckoutAttemptId { get; set; }
 }

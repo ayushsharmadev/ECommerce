@@ -15,36 +15,30 @@ public class OrderService : IOrderService
         _context = context;
     }
 
-    public async Task<List<OrderDto>> GetOrdersAsync(
-        long userId)
+    public async Task<List<OrderDto>> GetOrdersAsync(long userId)
     {
-        return await _context.Orders
+        return await _context.Orders.AsNoTracking()
             .Where(x => x.UserId == userId)
-         .Select(x => new OrderDto
-         {
-             Id = x.Id,
-
-             OrderDate = x.CreatedAtUtc,
-
-             TotalAmount = x.TotalAmount,
-
-             Status = x.Status,
-
-             ProductName =
-        x.OrderItems
-        .Select(i => i.Product.Name)
-        .FirstOrDefault() ?? "",
-
-             ImageUrl =
-        x.OrderItems
-        .SelectMany(i => i.Product.ProductImages)
-        .OrderBy(p => p.DisplayOrder)
-        .Select(p => p.ImageUrl)
-        .FirstOrDefault(),
-
-             ItemCount =
-        x.OrderItems.Count
-         })
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Select(x => new OrderDto
+            {
+                Id = x.Id,
+                OrderDate = x.CreatedAtUtc,
+                TotalAmount = x.TotalAmount,
+                Status = x.Status,
+                ProductName = x.OrderItems
+                    .OrderBy(i => i.Id)
+                    .Select(i => i.Product.Name)
+                    .FirstOrDefault() ?? string.Empty,
+                ImageUrl = x.OrderItems
+                    .OrderBy(i => i.Id)
+                    .SelectMany(i => i.Product.ProductImages)
+                    .OrderBy(p => p.DisplayOrder)
+                    .Select(p => p.ImageUrl)
+                    .FirstOrDefault(),
+                ItemCount = x.OrderItems.Count()
+            })
             .ToListAsync();
     }
 
@@ -52,7 +46,7 @@ public class OrderService : IOrderService
         long userId,
         long orderId)
     {
-        return await _context.Orders
+        return await _context.Orders.AsNoTracking()
             .Where(x =>
                 x.Id == orderId &&
                 x.UserId == userId)
@@ -86,7 +80,7 @@ public class OrderService : IOrderService
 
     public async Task<OrderDetailDto?> GetOrderDetailsAsync(long userId, long orderId)
     {
-        return await _context.Orders
+        return await _context.Orders.AsNoTracking()
             .Where(x => x.Id == orderId && x.UserId == userId)
             .Select(x => new OrderDetailDto
             {

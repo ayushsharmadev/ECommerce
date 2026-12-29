@@ -6,39 +6,43 @@ namespace ECommerce.Web.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Roles = "Admin")]
-public class UsersController : Controller
+public sealed class UsersController : Controller
 {
     private readonly ApiService _apiService;
+    private readonly LocalizationService _localizer;
 
-    public UsersController(ApiService apiService)
+    public UsersController(ApiService apiService, LocalizationService localizer)
     {
         _apiService = apiService;
+        _localizer = localizer;
     }
+
     public async Task<IActionResult> Index()
     {
-        var model = await _apiService.GetAdminUsersAsync();
-
-        return View(model);
+        return View(await _apiService.GetAdminUsersAsync());
     }
 
     [HttpPost]
-    public async Task<IActionResult> ToggleStatus(
-    long id)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleStatus(long id)
     {
-        await _apiService
-            .ToggleUserStatusAsync(id);
+        var error = await _apiService.ToggleUserStatusAsync(id);
+
+        if (error != null)
+            TempData["Error"] = await _localizer.T(error);
 
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
-    public async Task<IActionResult> MakeAdmin(
-    long id)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MakeAdmin(long id)
     {
-        await _apiService
-            .MakeAdminAsync(id);
+        var error = await _apiService.MakeAdminAsync(id);
+
+        if (error != null)
+            TempData["Error"] = await _localizer.T(error);
 
         return RedirectToAction(nameof(Index));
     }
-
 }

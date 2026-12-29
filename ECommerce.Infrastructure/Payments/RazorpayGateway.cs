@@ -72,4 +72,77 @@ public sealed class RazorpayGateway : IRazorpayGateway
             Amount = root.GetProperty("amount").GetInt64()
         };
     }
+
+    public async Task<GatewayOrderInfo?> GetOrderAsync(string gatewayOrderId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(gatewayOrderId))
+            return null;
+
+        using var request = CreateRequest(HttpMethod.Get, $"v1/orders/{Uri.EscapeDataString(gatewayOrderId)}");
+        using var response = await _http.SendAsync(request, ct);
+
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        using var document = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+
+        var root = document.RootElement;
+
+        return new GatewayOrderInfo
+        {
+            Id = root.GetProperty("id").GetString() ?? string.Empty,
+            Status = root.GetProperty("status").GetString() ?? string.Empty,
+            Currency = root.GetProperty("currency").GetString() ?? string.Empty,
+            Amount = root.GetProperty("amount").GetInt64(),
+            AmountPaid = root.GetProperty("amount_paid").GetInt64()
+        };
+    }
+
+    public async Task<IReadOnlyList<GatewayPaymentInfo>> GetOrderPaymentsAsync(string gatewayOrderId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(gatewayOrderId))
+            return [];
+
+        const int pageSize = 100;
+        const int maxPages = 100;
+        var payments = new List<GatewayPaymentInfo>();
+
+        for (var page = 0; page < maxPages; page++)
+        {
+            var skip = page * pageSize;
+            using var request = CreateRequest(HttpMethod.Get,
+                $"v1/orders/{Uri.EscapeDataString(gatewayOrderId)}/payments?count={pageSize}&skip={skip}");
+
+            using var response = await _http.SendAsync(request, ct);
+            response.EnsureSuccessStatusCode();
+
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+
+            var root = document.RootElement;
+
+            if (!root.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+                throw new InvalidOperationException("InvalidGatewayResponse");
+
+            foreach (var item in items.EnumerateArray())
+            {
+                payments.Add(new GatewayPaymentInfo
+                {
+                    Id = item.GetProperty("id").GetString() ?? string.Empty,
+                    OrderId = item.GetProperty("order_id").GetString() ?? string.Empty,
+                    Status = item.GetProperty("status").GetString() ?? string.Empty,
+                    Currency = item.GetProperty("currency").GetString() ?? string.Empty,
+                    Amount = item.GetProperty("amount").GetInt64()
+                });
+            }
+
+            if (items.GetArrayLength() < pageSize)
+                return payments;
+        }
+
+        throw new InvalidOperationException("GatewayPaginationLimitExceeded");
+    }
 }

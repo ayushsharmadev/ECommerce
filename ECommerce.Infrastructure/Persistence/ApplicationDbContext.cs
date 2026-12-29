@@ -50,6 +50,10 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<LanguageKey> LanguageKeys => Set<LanguageKey>();
 
+    public DbSet<InventoryReservation> InventoryReservations => Set<InventoryReservation>();
+
+    public DbSet<RazorpayWebhookEvent> RazorpayWebhookEvents => Set<RazorpayWebhookEvent>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

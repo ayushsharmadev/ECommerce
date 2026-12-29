@@ -1,7 +1,9 @@
-﻿namespace ECommerce.Application.DTOs.Authentication;
+﻿using System.ComponentModel.DataAnnotations;
 
-public class RefreshTokenRequestDto
+namespace ECommerce.Application.DTOs.Authentication;
+
+public sealed class RefreshTokenRequestDto
 {
-    public string RefreshToken { get; set; }
-        = string.Empty;
+    [Required]
+    public string RefreshToken { get; set; } = string.Empty;
 }

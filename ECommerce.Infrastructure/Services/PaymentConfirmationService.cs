@@ -10,106 +10,52 @@ public sealed class PaymentConfirmationService : IPaymentConfirmationService
 {
     private readonly ApplicationDbContext _db;
     private readonly IRazorpayGateway _gateway;
+    private readonly PaymentSettlementService _settlement;
     private readonly RazorpayOptions _options;
 
-    public PaymentConfirmationService(ApplicationDbContext db, IRazorpayGateway gateway, IOptions<RazorpayOptions> options)
+    public PaymentConfirmationService(
+        ApplicationDbContext db,
+        IRazorpayGateway gateway,
+        PaymentSettlementService settlement,
+        IOptions<RazorpayOptions> options)
     {
         _db = db;
         _gateway = gateway;
+        _settlement = settlement;
         _options = options.Value;
     }
 
-    public async Task<bool> ConfirmAsync(long userId, string gatewayOrderId, string gatewayPaymentId, string signature, CancellationToken ct = default)
+    public async Task<bool> ConfirmAsync(
+        long userId, string gatewayOrderId, string gatewayPaymentId,
+        string signature, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(gatewayOrderId) || string.IsNullOrWhiteSpace(gatewayPaymentId))
+        if (userId <= 0 || string.IsNullOrWhiteSpace(gatewayOrderId) ||
+            string.IsNullOrWhiteSpace(gatewayPaymentId) ||
+            string.IsNullOrWhiteSpace(signature))
             return false;
 
-        var validSignature = RazorpaySignatureVerifier.VerifyPayment(
-            gatewayOrderId, gatewayPaymentId, signature, _options.KeySecret);
+        if (!RazorpaySignatureVerifier.VerifyPayment(
+            gatewayOrderId, gatewayPaymentId, signature, _options.KeySecret))
+            return false;
 
-        if (!validSignature)
+        var payment = await _db.Payments.AsNoTracking()
+            .Where(x => x.ProviderReference == gatewayOrderId &&
+                x.Order.UserId == userId && !x.IsDeleted)
+            .Select(x => new { x.Id })
+            .FirstOrDefaultAsync(ct);
+
+        if (payment == null)
             return false;
 
         var gatewayPayment = await _gateway.GetPaymentAsync(gatewayPaymentId, ct);
 
         if (gatewayPayment.Status != "captured" ||
-           gatewayPayment.OrderId != gatewayOrderId ||
-           gatewayPayment.Id != gatewayPaymentId)
+            gatewayPayment.Id != gatewayPaymentId ||
+            gatewayPayment.OrderId != gatewayOrderId)
             return false;
 
-        await using var transaction = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+        var result = await _settlement.SettleAsync(payment.Id, gatewayPayment, ct);
 
-        var payment = await _db.Payments
-            .Include(x => x.Order)
-            .ThenInclude(x => x.OrderItems)
-            .FirstOrDefaultAsync(x =>
-                x.ProviderReference == gatewayOrderId &&
-                x.Order.UserId == userId &&
-                !x.IsDeleted, ct);
-
-        if (payment == null)
-            return false;
-
-        var expectedAmount = checked((long)decimal.Round(payment.Amount * 100, 0, MidpointRounding.AwayFromZero));
-
-        if (gatewayPayment.Amount != expectedAmount ||
-           gatewayPayment.Currency != payment.Currency ||
-           payment.Currency != _options.Currency)
-            return false;
-
-        if (payment.Status == "Captured")
-            return payment.GatewayPaymentId == gatewayPaymentId;
-
-        if (payment.Status != "Created" || payment.Order.Status != "PendingPayment")
-            return false;
-
-        foreach (var item in payment.Order.OrderItems)
-        {
-            if (item.Quantity <= 0)
-                return false;
-
-            var updated = await _db.Inventories
-                .Where(x => x.ProductId == item.ProductId &&
-                    !x.IsDeleted &&
-                    x.QuantityAvailable >= item.Quantity)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(x => x.QuantityAvailable, x => x.QuantityAvailable - item.Quantity), ct);
-
-            if (updated != 1)
-            {
-                await transaction.RollbackAsync(ct);
-                return false;
-            }
-        }
-
-        payment.Status = "Captured";
-        payment.GatewayPaymentId = gatewayPaymentId;
-        payment.VerifiedAtUtc = DateTime.UtcNow;
-        payment.Order.Status = "Pending";
-        payment.Order.StatusUpdatedAtUtc = DateTime.UtcNow;
-
-        var cart = await _db.Carts
-            .Include(x => x.CartItems)
-            .FirstOrDefaultAsync(x => x.UserId == userId, ct);
-
-        if (cart != null)
-        {
-            foreach (var orderItem in payment.Order.OrderItems)
-            {
-                var cartItem = cart.CartItems.FirstOrDefault(x => x.ProductId == orderItem.ProductId);
-
-                if (cartItem != null)
-                {
-                    if (cartItem.Quantity == orderItem.Quantity)
-                        _db.CartItems.Remove(cartItem);
-                    else if (cartItem.Quantity > orderItem.Quantity)
-                        cartItem.Quantity -= orderItem.Quantity;
-                }
-            }
-        }
-
-        await _db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
-        return true;
+        return result is PaymentSettlementResult.Settled or PaymentSettlementResult.AlreadySettled;
     }
 }

@@ -77,7 +77,9 @@ public class AccountController : Controller
         {
             HttpOnly = true,
             Secure = true,
-            SameSite = SameSiteMode.Strict
+            SameSite = SameSiteMode.Strict,
+            Path = "/",
+            MaxAge = TimeSpan.FromDays(7)
         };
 
         Response.Cookies.Append("access_token", result.Token, cookieOptions);
@@ -155,11 +157,24 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
+        var refreshToken = Request.Cookies["refresh_token"];
+
+        if (!string.IsNullOrWhiteSpace(refreshToken))
+        {
+            try
+            {
+                await _apiService.RevokeRefreshTokenAsync(refreshToken);
+            }
+            catch (Exception ex) when (ApiAvailability.IsUnavailable(ex))
+            {
+                _logger.LogWarning(ex, "Refresh token revocation unavailable during logout");
+            }
+        }
+
         Response.Cookies.Delete("access_token");
         Response.Cookies.Delete("refresh_token");
 
-        await HttpContext.SignOutAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
         return RedirectToAction("Index", "Home");
     }

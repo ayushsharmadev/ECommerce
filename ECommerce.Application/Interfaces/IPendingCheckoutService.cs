@@ -4,5 +4,5 @@ namespace ECommerce.Application.Interfaces;
 
 public interface IPendingCheckoutService
 {
-    Task<PaymentCheckoutDto> StartAsync(long userId, long addressId, CancellationToken ct = default);
+    Task<CheckoutStartResultDto> StartAsync(long userId, long addressId, Guid checkoutAttemptId, CancellationToken ct = default);
 }

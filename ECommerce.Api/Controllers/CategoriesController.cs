@@ -7,44 +7,38 @@ namespace ECommerce.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class CategoriesController : ControllerBase
+public sealed class CategoriesController : ControllerBase
 {
     private readonly ICategoryService _categoryService;
 
-    public CategoriesController(
-        ICategoryService categoryService)
+    public CategoriesController(ICategoryService categoryService)
     {
         _categoryService = categoryService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<CategoryDto>>> GetAll()
     {
-        var categories =
-            await _categoryService.GetAllAsync();
-
+        var categories = await _categoryService.GetAllAsync();
         return Ok(categories);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<ActionResult<CategoryDto>> Create(
-        CreateCategoryDto dto)
+    public async Task<ActionResult<CategoryDto>> Create([FromBody] CreateCategoryDto dto)
     {
-        var category =
-            await _categoryService.CreateAsync(dto);
-
+        var category = await _categoryService.CreateAsync(dto);
         return Ok(category);
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:long}")]
-    public async Task<ActionResult<CategoryDto>> GetById(
-    long id)
+    public async Task<ActionResult<CategoryDto>> GetById(long id)
     {
-        var category = await _categoryService
-            .GetByIdAsync(id);
-
-        if (category is null)
-            return NotFound();
+        var category = await _categoryService.GetByIdAsync(id);
+        if (category == null)
+            return NotFound(new { ErrorKey = "CategoryNotFound" });
 
         return Ok(category);
     }
@@ -53,11 +47,10 @@ public class CategoriesController : ControllerBase
     [HttpPut("{id:long}")]
     public async Task<IActionResult> Update(long id, [FromBody] CreateCategoryDto dto)
     {
-        if (!ModelState.IsValid)
-            return ValidationProblem(ModelState);
         var category = await _categoryService.GetByIdAsync(id);
         if (category == null)
-            return NotFound();
+            return NotFound(new { ErrorKey = "CategoryNotFound" });
+
         await _categoryService.UpdateAsync(id, dto);
         return NoContent();
     }
@@ -68,7 +61,8 @@ public class CategoriesController : ControllerBase
     {
         var category = await _categoryService.GetByIdAsync(id);
         if (category == null)
-            return NotFound();
+            return NotFound(new { ErrorKey = "CategoryNotFound" });
+
         await _categoryService.DeleteAsync(id);
         return NoContent();
     }

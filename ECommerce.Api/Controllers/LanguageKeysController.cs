@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Authorize]
 [Route("api/languagekeys")]
-public class LanguageKeysController : ControllerBase
+[Authorize(Roles = "Admin")]
+public sealed class LanguageKeysController : ControllerBase
 {
     private readonly ILanguageKeyService _service;
 
@@ -24,8 +24,9 @@ public class LanguageKeysController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(LanguageKeyDto dto)
+    public async Task<IActionResult> Create([FromBody] LanguageKeyDto dto)
     {
-        return Ok(await _service.CreateAsync(dto));
+        var result = await _service.CreateAsync(dto);
+        return Ok(result);
     }
 }

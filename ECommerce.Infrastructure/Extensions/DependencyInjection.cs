@@ -36,11 +36,24 @@ public static class DependencyInjection
         services.AddScoped<IPendingCheckoutService, PendingCheckoutService>();
         services.AddScoped<IPaymentConfirmationService, PaymentConfirmationService>();
         services.AddScoped<IOrderPaymentQueryService, OrderPaymentQueryService>();
-        services.AddStackExchangeRedisCache(options =>
+        services.AddScoped<IPaymentReconciliationService, PaymentReconciliationService>();
+        services.AddScoped<PaymentSettlementService>();
+        services.AddScoped<InventoryReservationReleaseService>();
+        services.AddScoped<RazorpayWebhookProcessingService>();
+        services.AddScoped<RazorpayWebhookProcessingService>();
+        var redisConnection = configuration["Redis:ConnectionString"];
+
+        if (!string.IsNullOrWhiteSpace(redisConnection))
         {
-            options.Configuration =
-                configuration["Redis:ConnectionString"];
-        });
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = redisConnection;
+            });
+        }
+        else
+        {
+            services.AddDistributedMemoryCache();
+        }
 
         return services;
     }

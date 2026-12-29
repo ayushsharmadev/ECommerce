@@ -22,5 +22,7 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasIndex(x => x.Status);
         builder.HasIndex(x => x.ProviderReference).IsUnique();
         builder.HasIndex(x => x.GatewayPaymentId).IsUnique().HasFilter("[GatewayPaymentId] IS NOT NULL");
+        builder.HasIndex(x => x.CheckoutAttemptId).IsUnique().HasFilter("[CheckoutAttemptId] IS NOT NULL");
+
     }
 }

@@ -19,86 +19,63 @@ public class ProductService : IProductService
         _context = context;
     }
 
-    public async Task<PagedResultDto<ProductDto>> GetAllAsync(
-       PagedRequestDto request)
+    public async Task<PagedResultDto<ProductDto>> GetAllAsync(PagedRequestDto request)
     {
-        var query = _context.Products.AsQueryable();
+        ArgumentNullException.ThrowIfNull(request);
+
+        var query = _context.Products.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
+            var search = request.Search.Trim();
+
             query = query.Where(x =>
-                x.Name.Contains(request.Search) ||
-                x.Slug.Contains(request.Search));
+                x.Name.Contains(search) ||
+                x.Slug.Contains(search));
         }
 
-        if (request.CategoryId.HasValue)
-        {
-            query = query.Where(x =>
-                x.CategoryId == request.CategoryId.Value);
-        }
+        if (request.CategoryId.HasValue && request.CategoryId.Value > 0)
+            query = query.Where(x => x.CategoryId == request.CategoryId.Value);
 
         if (request.MinPrice.HasValue)
-        {
-            query = query.Where(x =>
-                x.Price >= request.MinPrice.Value);
-        }
+            query = query.Where(x => x.Price >= request.MinPrice.Value);
 
         if (request.MaxPrice.HasValue)
+            query = query.Where(x => x.Price <= request.MaxPrice.Value);
+
+        query = request.SortBy?.ToLowerInvariant() switch
         {
-            query = query.Where(x =>
-                x.Price <= request.MaxPrice.Value);
-        }
-
-        query = request.SortBy?.ToLower() switch
-        {
-            "name" => query.OrderBy(x => x.Name),
-
-            "priceasc" => query.OrderBy(x => x.Price),
-
-            "pricedesc" => query.OrderByDescending(x => x.Price),
-
-            "newest" => query.OrderByDescending(x => x.CreatedAtUtc),
-
-            "featured" => query.OrderByDescending(x => x.IsFeatured),
-
+            "name" => query.OrderBy(x => x.Name).ThenBy(x => x.Id),
+            "priceasc" => query.OrderBy(x => x.Price).ThenBy(x => x.Id),
+            "pricedesc" => query.OrderByDescending(x => x.Price).ThenBy(x => x.Id),
+            "newest" => query.OrderByDescending(x => x.CreatedAtUtc).ThenByDescending(x => x.Id),
+            "featured" => query.OrderByDescending(x => x.IsFeatured).ThenByDescending(x => x.Id),
             _ => query.OrderByDescending(x => x.Id)
         };
 
         var totalCount = await query.CountAsync();
 
         var items = await query
-            .Skip((request.PageNumber - 1)
-                  * request.PageSize)
+            .Skip(((long)request.PageNumber - 1) * request.PageSize > int.MaxValue
+                ? int.MaxValue
+                : (request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
-           .Select(x => new ProductDto
-           {
-               Id = x.Id,
-
-               Name = x.Name,
-
-               Slug = x.Slug,
-
-               Description = x.Description,
-
-               Price = x.Price,
-
-               CategoryName = x.Category.Name,
-
-               StockQuantity =
-        x.Inventory != null
-            ? x.Inventory.QuantityAvailable
-            : 0,
-
-               PrimaryImageUrl =
-        x.ProductImages
-            .OrderBy(p => p.DisplayOrder)
-            .Select(p => p.ImageUrl)
-            .FirstOrDefault(),
-
-            IsFeatured = x.IsFeatured,
-
-            DiscountPercentage = x.DiscountPercentage,
-           })
+            .Select(x => new ProductDto
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Slug = x.Slug,
+                Description = x.Description,
+                Price = x.Price,
+                CategoryName = x.Category.Name,
+                StockQuantity = x.Inventory != null ? x.Inventory.QuantityAvailable : 0,
+                PrimaryImageUrl = x.ProductImages
+                    .OrderBy(p => p.DisplayOrder)
+                    .Select(p => p.ImageUrl)
+                    .FirstOrDefault(),
+                IsFeatured = x.IsFeatured,
+                DiscountPercentage = x.DiscountPercentage
+            })
             .ToListAsync();
 
         return new PagedResultDto<ProductDto>
@@ -112,21 +89,65 @@ public class ProductService : IProductService
 
     public async Task<ProductDto> CreateAsync(CreateProductDto dto)
     {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var name = dto.Name?.Trim() ?? string.Empty;
+        var slug = dto.Slug?.Trim().ToLowerInvariant() ?? string.Empty;
+        var sku = dto.SKU?.Trim().ToUpperInvariant() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
+            throw new ArgumentException("InvalidProductName");
+
+        if (string.IsNullOrWhiteSpace(slug) || slug.Length > 250)
+            throw new ArgumentException("InvalidProductSlug");
+
+        if (string.IsNullOrWhiteSpace(sku) || sku.Length > 100)
+            throw new ArgumentException("InvalidSku");
+
+        if (dto.Price <= 0)
+            throw new ArgumentException("InvalidProductPrice");
+
+        if (dto.StockQuantity < 0)
+            throw new ArgumentException("InvalidStockQuantity");
+
+        if (dto.DiscountPercentage < 0 || dto.DiscountPercentage > 100)
+            throw new ArgumentException("InvalidDiscountPercentage");
+
+        var categoryExists = await _context.Categories
+            .AnyAsync(x => x.Id == dto.CategoryId && !x.IsDeleted && x.IsActive);
+
+        if (!categoryExists)
+            throw new ArgumentException("InvalidCategory");
+
+        if (await _context.Products.AnyAsync(x => x.SKU == sku))
+            throw new ProductOperationException("SkuAlreadyExists");
+
+        if (await _context.Products.AnyAsync(x => x.Slug == slug))
+            throw new ProductOperationException("ProductSlugAlreadyExists");
+
+        var now = DateTime.UtcNow;
+
         var product = new Product
         {
             CategoryId = dto.CategoryId,
-            Name = dto.Name,
-            Slug = dto.Slug,
-            Description = dto.Description,
+            Name = name,
+            Slug = slug,
+            SKU = sku,
+            Description = dto.Description?.Trim() ?? string.Empty,
             Price = dto.Price,
             IsActive = true,
             IsFeatured = dto.IsFeatured,
-            CreatedAtUtc = DateTime.UtcNow,
             DiscountPercentage = dto.DiscountPercentage,
+            CreatedAtUtc = now,
+            Inventory = new Inventory
+            {
+                QuantityAvailable = dto.StockQuantity,
+                ReservedQuantity = 0,
+                CreatedAtUtc = now
+            }
         };
 
         _context.Products.Add(product);
-
         await _context.SaveChangesAsync();
 
         return new ProductDto
@@ -136,61 +157,45 @@ public class ProductService : IProductService
             Slug = product.Slug,
             Description = product.Description,
             Price = product.Price,
+            StockQuantity = dto.StockQuantity,
             IsFeatured = product.IsFeatured,
+            DiscountPercentage = product.DiscountPercentage
         };
-
     }
 
     public async Task<ProductDto?> GetByIdAsync(long id)
     {
+        if (id <= 0)
+            return null;
+
         return await _context.Products
-
-            .Include(x => x.Category)
-            .Include(x => x.Inventory)
-            .Include(x => x.ProductImages)
-
+            .AsNoTracking()
             .Where(x => x.Id == id)
-
-         .Select(p => new ProductDto
-         {
-             Id = p.Id,
-
-             Name = p.Name,
-
-             Slug = p.Slug,
-
-             Description = p.Description,
-
-             Price = p.Price,
-
-             CategoryName = p.Category.Name,
-
-             StockQuantity =
-        p.Inventory != null
-            ? p.Inventory.QuantityAvailable
-            : 0,
-
-             PrimaryImageUrl =
-        p.ProductImages
-            .OrderBy(x => x.DisplayOrder)
-            .Select(x => x.ImageUrl)
-            .FirstOrDefault(),
-
-             Images =
-        p.ProductImages
-            .OrderBy(x => x.DisplayOrder)
-            .Select(x => new ProductImageDto
+            .Select(p => new ProductDto
             {
-                Id = x.Id,
-                ImageUrl = x.ImageUrl,
-                DisplayOrder = x.DisplayOrder
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                Description = p.Description,
+                Price = p.Price,
+                CategoryName = p.Category.Name,
+                StockQuantity = p.Inventory != null ? p.Inventory.QuantityAvailable : 0,
+                PrimaryImageUrl = p.ProductImages
+                    .OrderBy(x => x.DisplayOrder)
+                    .Select(x => x.ImageUrl)
+                    .FirstOrDefault(),
+                Images = p.ProductImages
+                    .OrderBy(x => x.DisplayOrder)
+                    .Select(x => new ProductImageDto
+                    {
+                        Id = x.Id,
+                        ImageUrl = x.ImageUrl,
+                        DisplayOrder = x.DisplayOrder
+                    })
+                    .ToList(),
+                IsFeatured = p.IsFeatured,
+                DiscountPercentage = p.DiscountPercentage
             })
-            .ToList(),
-
-             IsFeatured = p.IsFeatured,
-
-             DiscountPercentage = p.DiscountPercentage,
-         })
             .FirstOrDefaultAsync();
     }
     public async Task<ProductDto?> UpdateAsync(

@@ -1,6 +1,11 @@
-﻿namespace ECommerce.Application.DTOs.Authentication;
+﻿using System.ComponentModel.DataAnnotations;
 
-public class ForgotPasswordDto
+namespace ECommerce.Application.DTOs.Authentication;
+
+public sealed class ForgotPasswordDto
 {
+    [Required]
+    [EmailAddress]
+    [MaxLength(256)]
     public string Email { get; set; } = string.Empty;
 }

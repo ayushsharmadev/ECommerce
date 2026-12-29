@@ -1,4 +1,6 @@
+using ECommerce.Api.BackgroundServices;
 using ECommerce.Api.Middleware;
+using ECommerce.Application.Common;
 using ECommerce.Application.Interfaces;
 using ECommerce.Infrastructure.Extensions;
 using ECommerce.Infrastructure.Payments;
@@ -12,10 +14,10 @@ using System.Security.Claims;
 using System.Text;
 
 Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+    .Enrich.FromLogContext()
     .WriteTo.Console()
-    .WriteTo.File(
-        "Logs/log-.txt",
-        rollingInterval: RollingInterval.Day)
     .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,97 +35,81 @@ builder.Services.AddMemoryCache();
 
 builder.Services.AddInfrastructure  (builder.Configuration);
 
+builder.Services.AddOptions<JwtSettings>()
+    .Bind(builder.Configuration.GetSection(JwtSettings.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(x => Encoding.UTF8.GetByteCount(x.Key) >= 32, "InvalidJwtSigningKey")
+    .ValidateOnStart();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        var settings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
+            ?? throw new InvalidOperationException("InvalidJwtConfiguration");
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
-            ValidAudience = builder.Configuration["JwtSettings:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]!))
+            ValidIssuer = settings.Issuer,
+            ValidAudience = settings.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Key)),
+            ClockSkew = TimeSpan.FromSeconds(30)
         };
 
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
             {
-                var logger = context.HttpContext.RequestServices
-                    .GetRequiredService<ILogger<Program>>();
-
-                var db = context.HttpContext.RequestServices
-                    .GetRequiredService<ApplicationDbContext>();
-
-                var userIdValue = context.Principal?
-                    .FindFirst(ClaimTypes.NameIdentifier)?.Value
-                    ?? context.Principal?.FindFirst("sub")?.Value;
+                var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
 
                 if (!long.TryParse(userIdValue, out var userId) || userId <= 0)
                 {
-                    logger.LogWarning(
-                        "JWT validation rejected: missing or invalid user identifier.");
-
                     context.Fail("InvalidUserIdentifier");
                     return;
                 }
 
-                var user = await db.Users
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(
-                        x => x.Id == userId,
-                        context.HttpContext.RequestAborted);
+                var user = await db.Users.AsNoTracking()
+                    .Where(x => x.Id == userId)
+                    .Select(x => new
+                    {
+                        x.IsActive,
+                        Roles = x.UserRoles.Select(r => r.Role.Name).ToList()
+                    })
+                    .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
 
-                if (user == null)
+                if (user == null || !user.IsActive)
                 {
-                    logger.LogWarning(
-                        "JWT validation rejected: user no longer exists.");
-
-                    context.Fail("UserNotFound");
+                    logger.LogWarning("JWT rejected for an unavailable account");
+                    context.Fail("AccountUnavailable");
                     return;
                 }
 
-                if (!user.IsActive)
-                {
-                    logger.LogWarning(
-                        "JWT validation rejected: inactive account.");
+                var tokenRoles = context.Principal?.FindAll(ClaimTypes.Role)
+                    .Select(x => x.Value)
+                    .ToArray() ?? [];
 
-                    context.Fail("AccountInactive");
-                    return;
+                if (tokenRoles.Length == 0 || tokenRoles.Any(role => !user.Roles.Contains(role, StringComparer.Ordinal)))
+                {
+                    logger.LogWarning("JWT rejected because assigned roles have changed");
+                    context.Fail("RoleChanged");
                 }
             },
-
             OnAuthenticationFailed = context =>
             {
-                var logger = context.HttpContext.RequestServices
-                    .GetRequiredService<ILogger<Program>>();
-
-                logger.LogWarning(
-                    "JWT authentication failed. Path: {Path}, ExceptionType: {ExceptionType}",
-                    context.Request.Path,
-                    context.Exception.GetType().Name);
-
-                return Task.CompletedTask;
-            },
-
-            OnChallenge = context =>
-            {
-                var logger = context.HttpContext.RequestServices
-                    .GetRequiredService<ILogger<Program>>();
-
-                logger.LogWarning(
-                    "JWT authentication challenged. Path: {Path}, Error: {Error}",
-                    context.Request.Path,
-                    context.Error);
-
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogWarning("JWT authentication failed. Path: {Path}, ExceptionType: {ExceptionType}",
+                    context.Request.Path, context.Exception.GetType().Name);
                 return Task.CompletedTask;
             }
         };
     });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddHttpClient<
     IGoogleTranslateImportService,
@@ -153,6 +139,8 @@ builder.Services.AddOptions<RazorpayOptions>()
     .Bind(builder.Configuration.GetSection(RazorpayOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
+
+builder.Services.AddHostedService<RazorpayWebhookRetryWorker>();
 
 var app = builder.Build();
 

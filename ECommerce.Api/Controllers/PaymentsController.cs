@@ -40,20 +40,20 @@ public class PaymentsController : ControllerBase
     [HttpPost("start")]
     public async Task<IActionResult> StartPayment([FromBody] StartGatewayPaymentDto dto, CancellationToken ct)
     {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!long.TryParse(value, out var userId))
+        if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) || userId <= 0)
             return Unauthorized();
 
-        try
+        var result = await _checkout.StartAsync(userId, dto.AddressId, dto.CheckoutAttemptId, ct);
+
+        return result.Status switch
         {
-            var result = await _checkout.StartAsync(userId, dto.AddressId, ct);
-            return Ok(result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { ErrorKey = ex.Message });
-        }
+            "Ready" => Ok(result),
+            "AlreadyPaid" => Ok(result),
+            "Pending" => Accepted(result),
+            "Unknown" => Accepted(result),
+            _ => StatusCode(StatusCodes.Status500InternalServerError,
+                new { ErrorKey = "UnexpectedCheckoutState" })
+        };
     }
 
     [HttpPost("verify")]

@@ -32,9 +32,8 @@ public interface IAdminService
 
     Task UpdateOrderStatusAsync(long orderId, string status, string? reason);
 
-    Task ToggleUserStatusAsync(long userId);
-
-    Task<bool> ToggleAdminRoleAsync(long targetUserId, long currentAdminId);
+    Task<string?> ToggleUserStatusAsync(long targetUserId, long currentAdminId);
+    Task<string?> ToggleAdminRoleAsync(long targetUserId, long currentAdminId);
 
     Task<AdminOrderDetailsDto?> GetOrderDetailsAsync(long orderId);
 

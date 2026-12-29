@@ -9,7 +9,7 @@ namespace ECommerce.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController : ControllerBase
+public sealed class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
 
@@ -19,102 +19,86 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<ActionResult<AuthResponseDto>> Register(
-        RegisterDto dto)
+    public async Task<ActionResult<AuthResponseDto>> Register([FromBody] RegisterDto dto)
     {
         var result = await _authService.RegisterAsync(dto);
-
         return Ok(result);
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<AuthResponseDto>> Login(
-        LoginDto dto)
+    public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto)
     {
         var result = await _authService.LoginAsync(dto);
 
-        if (result is null)
-            return Unauthorized();
+        if (result == null)
+            return Unauthorized(new { ErrorKey = "InvalidCredentials" });
 
         if (!string.IsNullOrWhiteSpace(result.ErrorMessage))
             return BadRequest(result);
-
 
         return Ok(result);
     }
 
     [HttpPost("refresh")]
-    public async Task<ActionResult<AuthResponseDto>>
-    Refresh(
-        RefreshTokenRequestDto dto)
+    public async Task<ActionResult<AuthResponseDto>> Refresh([FromBody] RefreshTokenRequestDto dto)
     {
-        var response =
-            await _authService
-                .RefreshTokenAsync(
-                    dto.RefreshToken);
+        var result = await _authService.RefreshTokenAsync(dto.RefreshToken);
 
-        if (response == null)
-            return Unauthorized();
+        if (result == null)
+            return Unauthorized(new { ErrorKey = "InvalidRefreshToken" });
 
-        return Ok(response);
+        return Ok(result);
+    }
+
+    [HttpPost("revoke")]
+    public async Task<IActionResult> Revoke([FromBody] RefreshTokenRequestDto dto)
+    {
+        await _authService.RevokeRefreshTokenAsync(dto.RefreshToken);
+        return NoContent();
     }
 
     [HttpPost("forgot-password")]
-    public async Task<IActionResult>
-ForgotPassword(
-    ForgotPasswordDto dto)
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
     {
-        await _authService
-            .ForgotPasswordAsync(dto);
-
-        return Ok(
-            "Password reset token generated.");
+        await _authService.ForgotPasswordAsync(dto);
+        return Ok(new { MessageKey = "PasswordResetRequestProcessed" });
     }
 
     [HttpPost("reset-password")]
-    public async Task<IActionResult>
-ResetPassword(
-    ResetPasswordDto dto)
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
     {
-        await _authService
-            .ResetPasswordAsync(dto);
-
-        return Ok(
-            "Password reset successful.");
+        await _authService.ResetPasswordAsync(dto);
+        return Ok(new { MessageKey = "PasswordResetSuccessful" });
     }
 
     [Authorize]
     [HttpGet("profile")]
-    public async Task<IActionResult>
-GetProfile()
+    public async Task<IActionResult> GetProfile()
     {
-        var userId = long.Parse(
-            User.FindFirstValue(
-                ClaimTypes.NameIdentifier)!);
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
 
-        var profile =
-            await _authService
-                .GetProfileAsync(
-                    userId);
+        var profile = await _authService.GetProfileAsync(userId);
+
+        if (profile == null)
+            return NotFound(new { ErrorKey = "UserNotFound" });
 
         return Ok(profile);
     }
 
     [Authorize]
     [HttpPut("profile")]
-    public async Task<IActionResult>
-UpdateProfile(
-    ProfileDto dto)
+    public async Task<IActionResult> UpdateProfile([FromBody] ProfileDto dto)
     {
-        var userId = long.Parse(
-            User.FindFirstValue(
-                ClaimTypes.NameIdentifier)!);
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
 
-        await _authService
-            .UpdateProfileAsync(
-                userId,
-                dto);
-
+        await _authService.UpdateProfileAsync(userId, dto);
         return NoContent();
+    }
+
+    private bool TryGetUserId(out long userId)
+    {
+        return long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId) && userId > 0;
     }
 }

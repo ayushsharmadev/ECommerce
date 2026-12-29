@@ -1,4 +1,6 @@
+using ECommerce.Web.Middleware;
 using ECommerce.Web.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,17 +13,18 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 
-builder.Services
-    .AddAuthentication("Cookies")
-    .AddCookie("Cookies", options =>
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
-
-        options.AccessDeniedPath =
-            "/Account/Login";
-
-        options.ExpireTimeSpan =
-            TimeSpan.FromDays(7);
+        options.AccessDeniedPath = "/Account/Login";
+        options.Cookie.Name = "__Host-ECommerce.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.Path = "/";
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = false;
     });
 
 builder.Services.AddAuthorization();
@@ -38,9 +41,18 @@ if (string.IsNullOrWhiteSpace(apiBaseUrl))
     throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
 }
 
+builder.Services.AddTransient<ApiAuthorizationHandler>();
+
 builder.Services.AddHttpClient<ApiService>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
+})
+.AddHttpMessageHandler<ApiAuthorizationHandler>();
+
+builder.Services.AddHttpClient("AuthRefresh", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 
 
@@ -64,7 +76,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
-
+app.UseMiddleware<JwtSessionMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets();

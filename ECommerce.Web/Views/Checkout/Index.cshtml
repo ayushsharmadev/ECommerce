@@ -46,7 +46,7 @@
             <form asp-action="PlaceOrder" method="post">
 
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
+                <input asp-for="CheckoutAttemptId" type="hidden" />
                 <div class="checkout-addresses">
 
                     <h3>

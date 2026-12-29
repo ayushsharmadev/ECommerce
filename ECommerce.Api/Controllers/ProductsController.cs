@@ -6,17 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class ProductsController : ControllerBase
+public sealed class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;
     private readonly ILogger<ProductsController> _logger;
 
-    public ProductsController(
-        IProductService productService,
-        ILogger<ProductsController> logger)
+    public ProductsController(IProductService productService, ILogger<ProductsController> logger)
     {
         _productService = productService;
         _logger = logger;
@@ -24,74 +21,53 @@ public class ProductsController : ControllerBase
 
     [AllowAnonymous]
     [HttpGet]
-    public async Task<IActionResult> GetAll(
-        [FromQuery] PagedRequestDto request)
+    public async Task<IActionResult> GetAll([FromQuery] PagedRequestDto request)
     {
         var products = await _productService.GetAllAsync(request);
         return Ok(products);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<ActionResult<ProductDto>> Create(
-        CreateProductDto dto)
+    public async Task<ActionResult<ProductDto>> Create([FromBody] CreateProductDto dto)
     {
-        _logger.LogInformation(
-            "Creating product {ProductName}",
-            dto.Name);
-
         var product = await _productService.CreateAsync(dto);
-
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = product.Id },
-            product);
+        _logger.LogInformation("Product created. ProductId: {ProductId}", product.Id);
+        return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
     }
 
     [AllowAnonymous]
     [HttpGet("{id:long}")]
     public async Task<ActionResult<ProductDto>> GetById(long id)
     {
-        _logger.LogInformation(
-            "Getting product with Id {ProductId}",
-            id);
-
         var product = await _productService.GetByIdAsync(id);
-
-        if (product is null)
-            return NotFound();
+        if (product == null)
+            return NotFound(new { ErrorKey = "ProductNotFound" });
 
         return Ok(product);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:long}")]
-    public async Task<ActionResult<ProductDto>> Update(
-        long id,
-        UpdateProductDto dto)
+    public async Task<ActionResult<ProductDto>> Update(long id, [FromBody] UpdateProductDto dto)
     {
-        _logger.LogInformation(
-            "Updating product {ProductId}",
-            id);
-
         var product = await _productService.UpdateAsync(id, dto);
+        if (product == null)
+            return NotFound(new { ErrorKey = "ProductNotFound" });
 
-        if (product is null)
-            return NotFound();
-
+        _logger.LogInformation("Product updated. ProductId: {ProductId}", id);
         return Ok(product);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id)
     {
-        _logger.LogInformation(
-            "Deleting product {ProductId}",
-            id);
-
         var deleted = await _productService.DeleteAsync(id);
-
         if (!deleted)
-            return NotFound();
+            return NotFound(new { ErrorKey = "ProductNotFound" });
 
+        _logger.LogInformation("Product deleted. ProductId: {ProductId}", id);
         return NoContent();
     }
 }

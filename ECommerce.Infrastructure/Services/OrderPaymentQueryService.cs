@@ -16,6 +16,9 @@ public sealed class OrderPaymentQueryService : IOrderPaymentQueryService
 
     public async Task<OrderPaymentStatusDto?> GetStatusAsync(long userId, long orderId, CancellationToken ct = default)
     {
+        if (userId <= 0 || orderId <= 0)
+            return null;
+
         var order = await _db.Orders.AsNoTracking()
             .Where(x => x.Id == orderId && x.UserId == userId && !x.IsDeleted)
             .Select(x => new { x.Id, x.Status, x.TotalAmount })
@@ -28,6 +31,7 @@ public sealed class OrderPaymentQueryService : IOrderPaymentQueryService
             .Where(x => x.OrderId == orderId && !x.IsDeleted)
             .OrderByDescending(x => x.VerifiedAtUtc.HasValue)
             .ThenByDescending(x => x.CreatedAtUtc)
+            .ThenByDescending(x => x.Id)
             .Select(x => new
             {
                 x.Id,

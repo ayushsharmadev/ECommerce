@@ -158,7 +158,16 @@ public class AdminController : ControllerBase
     [HttpPost("users/{id:long}/toggle-status")]
     public async Task<IActionResult> ToggleStatus(long id)
     {
-        await _service.ToggleUserStatusAsync(id);
+        if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentAdminId))
+            return Unauthorized();
+
+        var error = await _service.ToggleUserStatusAsync(id, currentAdminId);
+
+        if (error == "UserNotFound")
+            return NotFound(new { ErrorKey = error });
+
+        if (error != null)
+            return Conflict(new { ErrorKey = error });
 
         return NoContent();
     }
@@ -166,19 +175,16 @@ public class AdminController : ControllerBase
     [HttpPost("users/{id:long}/make-admin")]
     public async Task<IActionResult> MakeAdmin(long id)
     {
-        var userIdClaim =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!long.TryParse(userIdClaim, out var currentAdminId))
+        if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentAdminId))
             return Unauthorized();
 
-        var result =
-            await _service.ToggleAdminRoleAsync(
-                id,
-                currentAdminId);
+        var error = await _service.ToggleAdminRoleAsync(id, currentAdminId);
 
-        if (!result)
-            return BadRequest("Action not allowed.");
+        if (error == "UserNotFound")
+            return NotFound(new { ErrorKey = error });
+
+        if (error != null)
+            return Conflict(new { ErrorKey = error });
 
         return NoContent();
     }

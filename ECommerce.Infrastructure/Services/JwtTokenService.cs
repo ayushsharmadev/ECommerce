@@ -1,6 +1,6 @@
-﻿using ECommerce.Application.Interfaces;
-using ECommerce.Domain.Entities;
-using Microsoft.Extensions.Configuration;
+﻿using ECommerce.Application.Common;
+using ECommerce.Application.Interfaces;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -8,48 +8,36 @@ using System.Text;
 
 namespace ECommerce.Infrastructure.Services;
 
-public class JwtTokenService : IJwtTokenService
+public sealed class JwtTokenService : IJwtTokenService
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtSettings _settings;
+    private readonly SigningCredentials _credentials;
 
-    public JwtTokenService(IConfiguration configuration)
+    public JwtTokenService(IOptions<JwtSettings> options)
     {
-        _configuration = configuration;
+        _settings = options.Value;
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
+        _credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
     }
 
-    public string GenerateToken(
-        long userId,
-        string email,
-        string role,
-        bool isActive)
+    public string GenerateToken(long userId, string email, string role, bool isActive)
     {
-        var key = _configuration["JwtSettings:Key"]!;
-
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             new Claim(ClaimTypes.Email, email),
             new Claim(ClaimTypes.Role, role),
             new Claim("IsActive", isActive.ToString())
         };
 
-        var securityKey =
-            new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(key));
-
-        var credentials =
-            new SigningCredentials(
-                securityKey,
-                SecurityAlgorithms.HmacSha256);
-
         var token = new JwtSecurityToken(
-            issuer: _configuration["JwtSettings:Issuer"],
-            audience: _configuration["JwtSettings:Audience"],
+            issuer: _settings.Issuer,
+            audience: _settings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(60),
-            signingCredentials: credentials);
+            notBefore: DateTime.UtcNow,
+            expires: DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes),
+            signingCredentials: _credentials);
 
-        return new JwtSecurityTokenHandler()
-            .WriteToken(token);
+        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }
