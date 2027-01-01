@@ -19,15 +19,21 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetOrders()
+    public async Task<IActionResult> GetOrders(
+     [FromQuery] int page = 1,
+     [FromQuery] int pageSize = 10)
     {
-        var userId = long.Parse(
-            User.FindFirstValue(
-                ClaimTypes.NameIdentifier)!);
+        if (!long.TryParse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var userId))
+        {
+            return Unauthorized();
+        }
 
-        var orders =
-            await _orderService.GetOrdersAsync(
-                userId);
+        var orders = await _orderService.GetOrdersAsync(
+            userId,
+            page,
+            pageSize);
 
         return Ok(orders);
     }

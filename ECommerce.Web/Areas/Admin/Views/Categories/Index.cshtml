@@ -1,107 +1,61 @@
 ﻿@model IEnumerable<ECommerce.Web.ViewModels.Admin.AdminCategoryViewModel>
 @inject ECommerce.Web.Services.LocalizationService L
-
 @{
     Layout = "_AdminLayout";
+    ViewData["Title"] = await L.T("Categories");
 }
-
-<div class="admin-page-header">
-
+<div class="admin-page-header admin-category-header">
     <div>
-
-        <h2>
-
-            @(await L.T("Categories"))
-
-        </h2>
-
-        <p class="text-muted">
-
-            @(await L.T("ManageCategories"))
-
-        </p>
-
+        <h2>@(await L.T("Categories"))</h2>
+        <p class="text-muted mb-0">@(await L.T("ManageCategories"))</p>
     </div>
-
-    <a asp-action="Create"
-       class="btn btn-primary">
-
-        <i class="bi bi-plus-circle"></i>
-
-        @(await L.T("CreateCategory"))
-
+    <a asp-action="Create" class="btn btn-primary admin-category-create">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span>@(await L.T("CreateCategory"))</span>
     </a>
-
 </div>
-
-<div class="card admin-card">
-
+<div class="card admin-card admin-category-card">
     <div class="card-body">
-
         <div class="table-responsive">
-
-            <table class="table">
-
+            <table class="table align-middle admin-category-table">
                 <thead>
-
                     <tr>
-
-                        <th>
-
-                            @(await L.T("Category"))
-
-                        </th>
-
-                        <th>
-
-                            Slug
-
-                        </th>
-
-                        <th>
-
-                            @(await L.T("CategoryStatus"))
-
-                        </th>
-
-                        <th>
-
-                            @(await L.T("Actions"))
-
-                        </th>
-
+                        <th>@(await L.T("Category"))</th>
+                        <th>@(await L.T("Slug"))</th>
+                        <th>@(await L.T("CategoryStatus"))</th>
+                        <th>@(await L.T("Actions"))</th>
                     </tr>
-
                 </thead>
-
                 <tbody>
-                    @if (Model != null && Model.Any())
+                    @if (Model?.Any() == true)
                     {
                         foreach (var item in Model)
                         {
                             <tr>
-                                <td>@item.Name</td>
-                                <td>@item.Slug</td>
+                                <td class="fw-semibold">@item.Name</td>
+                                <td class="text-muted">@item.Slug</td>
                                 <td>
-                                    @if (item.IsActive)
-                                    {
-                                        <span class="badge bg-success">@(await L.T("Active"))</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">@(await L.T("Inactive"))</span>
-                                    }
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(await L.T(item.IsActive ? "Active" : "Inactive"))
+                                    </span>
                                 </td>
                                 <td>
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <form asp-area="Admin" asp-controller="Categories" asp-action="Delete" method="post" class="d-inline">
-                                        <input type="hidden" name="id" value="@item.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="@(await L.T("Delete"))">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
+                                    <div class="admin-category-actions">
+                                        <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="@(await L.T("Edit"))"
+                                           aria-label="@(await L.T("Edit"))">
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        </a>
+                                        <form asp-area="Admin" asp-controller="Categories" asp-action="Delete" method="post">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="@(await L.T("Delete"))"
+                                                    aria-label="@(await L.T("Delete"))">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -109,15 +63,11 @@
                     else
                     {
                         <tr>
-                            <td colspan="4" class="text-center py-5">
-                                @(await L.T("NoDataFound"))
-                            </td>
+                            <td colspan="4" class="text-center py-5">@(await L.T("NoDataFound"))</td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
-
     </div>
-
 </div>

@@ -1,11 +1,17 @@
 using ECommerce.Web.Middleware;
 using ECommerce.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.OpenTelemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.UseMicrosoftOpenTelemetry();
+}
 
 builder.Services.AddControllersWithViews(options =>
 {

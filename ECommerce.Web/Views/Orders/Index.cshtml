@@ -1,97 +1,97 @@
-﻿@model IEnumerable<ECommerce.Web.ViewModels.Order.OrderViewModel>
-
+﻿@model ECommerce.Web.Models.Common.PagedResult<ECommerce.Web.ViewModels.Order.OrderViewModel>
 @inject ECommerce.Web.Services.LocalizationService L
 
 @{
     ViewData["Title"] = await L.T("MyOrders");
+    var startPage = Math.Max(1, Model.PageNumber - 2);
+    var endPage = Math.Min(Model.TotalPages, startPage + 4);
+    startPage = Math.Max(1, endPage - 4);
 }
 
-<section class="container py-5">
+<section class="container py-4 py-lg-5 orders-page">
+    <header class="orders-page-heading mb-4">
+        <div>
+            <h1 class="fw-bold mb-2">@(await L.T("MyOrders"))</h1>
+            <p class="text-muted mb-0">@(await L.T("TrackReviewPurchases"))</p>
+        </div>
+        <span class="orders-count">
+            @Model.TotalCount @(await L.T("Orders"))
+        </span>
+    </header>
 
-    <div class="mb-5">
-        <h1 class="fw-bold">@(await L.T("MyOrders"))</h1>
-        <p class="text-muted">
-            @(await L.T("TrackReviewPurchases"))
-        </p>
-    </div>
-
-    @if (!Model.Any())
+    @if (!Model.Items.Any())
     {
-        <div class="text-center p-5 bg-white rounded-4 shadow-sm">
-
-            <h3>@(await L.T("NoOrdersFound"))</h3>
-
-            <p class="text-muted">
-                @(await L.T("NoOrdersYetMessage"))
-            </p>
-
-            <a asp-controller="Products"
-               asp-action="Index"
-               class="btn btn-primary">
+        <div class="text-center p-4 p-md-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-bag-x fs-1 text-primary" aria-hidden="true"></i>
+            <h3 class="mt-3">@(await L.T("NoOrdersFound"))</h3>
+            <p class="text-muted">@(await L.T("NoOrdersYetMessage"))</p>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-primary">
                 @(await L.T("StartShopping"))
             </a>
-
         </div>
     }
     else
     {
-        @foreach (var order in Model)
-        {
-            <div class="modern-order-card">
-
-                <div class="order-image">
-
-                    <img src="@(string.IsNullOrWhiteSpace(order.ImageUrl)
-                         ? "/images/no-image.png"
-                         : order.ImageUrl)" />
-
-                </div>
-
-                <div class="order-details">
-
-                    <h4>
-                        @order.ProductName
-                    </h4>
-
-                    <p>
-                        @order.ItemCount @(await L.T("Items"))
-                    </p>
-
-                    <small>
-                        @(await L.T("OrderedOn"))
-                        @order.OrderDate.ToString("dd MMM yyyy")
-                    </small>
-
-                </div>
-
-                <div class="order-status">
-
-                    <span class="order-status-badge">
-                        @(await L.T(order.Status))
-                    </span>
-
-                </div>
-
-                <div class="order-price">
-
-                    ₹@order.TotalAmount.ToString("N2")
-
-                </div>
-
-                <div>
-
-                    <a asp-action="Details"
-                       asp-route-id="@order.Id"
-                       class="btn btn-primary">
-
-                        @(await L.T("ViewDetails"))
-
-                    </a>
-
-                </div>
-
-            </div>
-        }
+        <div class="orders-list">
+            @foreach (var order in Model.Items)
+            {
+                <article class="modern-order-card">
+                    <div class="order-image">
+                        <img src="@(string.IsNullOrWhiteSpace(order.ImageUrl) ? "/images/no-image.png" : order.ImageUrl)"
+                             alt="@order.ProductName" loading="lazy" />
+                    </div>
+                    <div class="order-details">
+                        <h2 class="order-product-name">@order.ProductName</h2>
+                        <p class="order-item-count">@order.ItemCount @(await L.T("Items"))</p>
+                        <small class="order-date">
+                            @(await L.T("OrderedOn")) @order.OrderDate.ToString("dd MMM yyyy")
+                        </small>
+                    </div>
+                    <div class="order-status">
+                        <span class="order-status-badge">@(await L.T(order.Status))</span>
+                    </div>
+                    <div class="order-price">₹@order.TotalAmount.ToString("N2")</div>
+                    <div class="order-action">
+                        <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-primary">
+                            @(await L.T("ViewDetails"))
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
     }
 
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="orders-pagination" aria-label="@(await L.T("MyOrders"))">
+            <a class="btn btn-outline-primary @(Model.HasPreviousPage ? "" : "disabled")"
+               asp-action="Index"
+               asp-route-page="@(Model.PageNumber - 1)"
+               asp-route-pageSize="@Model.PageSize"
+               aria-disabled="@(!Model.HasPreviousPage)">
+                @(await L.T("Previous"))
+            </a>
+
+            <div class="orders-pagination-pages">
+                @for (var i = startPage; i <= endPage; i++)
+                {
+                    <a asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn @(i == Model.PageNumber ? "btn-primary" : "btn-outline-primary")"
+                       aria-current="@(i == Model.PageNumber ? "page" : null)">
+                        @i
+                    </a>
+                }
+            </div>
+
+            <a class="btn btn-outline-primary @(Model.HasNextPage ? "" : "disabled")"
+               asp-action="Index"
+               asp-route-page="@(Model.PageNumber + 1)"
+               asp-route-pageSize="@Model.PageSize"
+               aria-disabled="@(!Model.HasNextPage)">
+                @(await L.T("Next"))
+            </a>
+        </nav>
+    }
 </section>

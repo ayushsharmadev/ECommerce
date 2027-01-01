@@ -1,160 +1,105 @@
 ﻿@model ECommerce.Web.Areas.Admin.ViewModels.AdminDashboardViewModel
-
 @inject ECommerce.Web.Services.LocalizationService L
-
 @{
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
-}
-
-@{
     ViewData["Title"] = await L.T("AdminDashboard");
 }
-
-<div class="container-fluid py-4">
-
-    <h1 class="mb-4">
-        @(await L.T("AdminDashboard"))
-    </h1>
-
-    <div class="row g-4">
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6>@(await L.T("TotalProducts"))</h6>
-                    <h2>@Model.TotalProducts</h2>
-                </div>
-            </div>
+<section class="admin-dashboard">
+    <header class="admin-dashboard-heading">
+        <div>
+            <span class="admin-dashboard-eyebrow">ECOMMERCE / ADMIN</span>
+            <h1>@(await L.T("AdminDashboard"))</h1>
+            <p>@(await L.T("DashboardOverview"))</p>
         </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6>@(await L.T("TotalCategories"))</h6>
-                    <h2>@Model.TotalCategories</h2>
-                </div>
-            </div>
+        <div class="admin-dashboard-heading-icon">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
         </div>
+    </header>
 
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6>@(await L.T("TotalUsers"))</h6>
-                    <h2>@Model.TotalUsers</h2>
-                </div>
-            </div>
+    <div class="admin-dashboard-revenue">
+        <div>
+            <span class="revenue-label">@(await L.T("TotalRevenue"))</span>
+            <h2>₹@Model.TotalRevenue.ToString("N2")</h2>
+            <p>@(await L.T("RevenueOverview"))</p>
         </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6>@(await L.T("TotalOrders"))</h6>
-                    <h2>@Model.TotalOrders</h2>
-                </div>
-            </div>
+        <div class="revenue-icon">
+            <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
         </div>
-
     </div>
 
-    <div class="row mt-4">
-
-        <div class="col-12">
-
-            <div class="card shadow-sm border-0">
-
-                <div class="card-body">
-
-                    <h5>
-                        @(await L.T("TotalRevenue"))
-                    </h5>
-
-                    <h2 class="text-success">
-                        ₹@Model.TotalRevenue.ToString("N2")
-                    </h2>
-
-                </div>
-
+    <div class="admin-dashboard-stats">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon stat-products">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
             </div>
-
+            <span>@(await L.T("TotalProducts"))</span>
+            <strong>@Model.TotalProducts</strong>
         </div>
-
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon stat-categories">
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+            </div>
+            <span>@(await L.T("TotalCategories"))</span>
+            <strong>@Model.TotalCategories</strong>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon stat-users">
+                <i class="bi bi-people" aria-hidden="true"></i>
+            </div>
+            <span>@(await L.T("TotalUsers"))</span>
+            <strong>@Model.TotalUsers</strong>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon stat-orders">
+                <i class="bi bi-bag-check" aria-hidden="true"></i>
+            </div>
+            <span>@(await L.T("TotalOrders"))</span>
+            <strong>@Model.TotalOrders</strong>
+        </div>
     </div>
 
-</div>
+    <section class="admin-dashboard-orders">
+        <div class="admin-dashboard-section-heading">
+            <div>
+                <h2>@(await L.T("RecentOrders"))</h2>
+                <p>@(await L.T("RecentOrdersDescription"))</p>
+            </div>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn btn-outline-primary">
+                @(await L.T("ViewAllOrders"))
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
 
-<div class="row mt-4">
-
-    <div class="col-12">
-
-        <div class="card shadow-sm border-0">
-
-            <div class="card-body">
-
-                <h5>
-
-                    Recent Orders
-
-                </h5>
-
-                <table class="table">
-
-                    <thead>
-
+        <div class="table-responsive">
+            <table class="table align-middle admin-dashboard-table">
+                <thead>
+                    <tr>
+                        <th>@(await L.T("Order"))</th>
+                        <th>@(await L.T("Email"))</th>
+                        <th>@(await L.T("Total"))</th>
+                        <th>@(await L.T("Date"))</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
                         <tr>
-
-                            <th>Order</th>
-
-                            <th>Email</th>
-
-                            <th>Total</th>
-
-                            <th>Date</th>
-
+                            <td><span class="admin-order-id">#@order.Id</span></td>
+                            <td class="admin-order-email">@order.CustomerEmail</td>
+                            <td class="fw-bold">₹@order.TotalAmount.ToString("N2")</td>
+                            <td>@order.CreatedAtUtc.ToString("dd MMM yyyy")</td>
                         </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        @foreach (var order in Model.RecentOrders)
-                        {
-                            <tr>
-
-                                <td>
-
-                                    #@order.Id
-
-                                </td>
-
-                                <td>
-
-                                    @order.CustomerEmail
-
-                                </td>
-
-                                <td>
-
-                                    ₹@order.TotalAmount
-
-                                </td>
-
-                                <td>
-
-                                    @order.CreatedAtUtc.ToString("dd MMM yyyy")
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                    }
+                    @if (!Model.RecentOrders.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                @(await L.T("NoDataFound"))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
-
-    </div>
-
-</div>
+    </section>
+</section>

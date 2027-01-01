@@ -16,10 +16,10 @@ public class OrdersController : Controller
         _apiService = apiService;
     }
 
-    public async Task<IActionResult> Index()
+    [HttpGet]
+    public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        var model = await _apiService.GetAdminOrdersAsync();
-
+        var model = await _apiService.GetAdminOrdersAsync(page, pageSize);
         return View(model);
     }
 

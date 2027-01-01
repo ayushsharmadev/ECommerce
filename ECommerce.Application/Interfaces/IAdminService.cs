@@ -26,7 +26,7 @@ public interface IAdminService
 
     Task CreateCategoryAsync(CreateCategoryDto dto);
 
-    Task<List<AdminOrderDto>> GetOrdersAsync();
+    Task<PagedResultDto<AdminOrderDto>> GetOrdersAsync(int page = 1, int pageSize = 20);
 
     Task<List<AdminUserDto>> GetUsersAsync();
 

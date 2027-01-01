@@ -1,94 +1,109 @@
-﻿@model List<ECommerce.Web.ViewModels.Admin.AdminOrderViewModel>
-
+﻿@model ECommerce.Web.Models.Common.PagedResult<ECommerce.Web.ViewModels.Admin.AdminOrderViewModel>
 @inject ECommerce.Web.Services.LocalizationService L
 
 @{
     Layout = "_AdminLayout";
+    ViewData["Title"] = await L.T("Orders");
+    var startPage = Math.Max(1, Model.PageNumber - 2);
+    var endPage = Math.Min(Model.TotalPages, startPage + 4);
+    startPage = Math.Max(1, endPage - 4);
 }
 
-<div class="admin-page-header">
-
-    <div>
-
-        <h2>
-            @(await L.T("Orders"))
-        </h2>
-
-        <p class="text-muted">
-            @(await L.T("ManageOrders"))
-        </p>
-
-    </div>
-
-</div>
-
-<div class="card admin-card">
-
-    <div class="card-body">
-
-        <div class="table-responsive">
-
-            <table class="table">
-
-                <thead>
-                    <tr>
-                        <th>Id</th>
-                        <th>@(await L.T("Email"))</th>
-                        <th>@(await L.T("Price"))</th>
-                        <th>@(await L.T("Status"))</th>
-                        <th>@(await L.T("Date"))</th>
-                        <th>@(await L.T("Actions"))</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-
-                            <td>
-                                #@item.Id
-                            </td>
-
-                            <td>
-                                @item.CustomerEmail
-                            </td>
-
-                            <td>
-                                ₹@item.TotalAmount.ToString("N2")
-                            </td>
-
-                            <td>
-                                @item.Status                          
-                            </td>
-
-                            <td>
-                                @item.CreatedAtUtc.ToString("dd MMM yyyy")
-                            </td>
-
-
-                            <td>
-
-                                <a asp-action="Details"
-                                   asp-route-id="@item.Id"
-                                   class="btn btn-dark btn-sm">
-
-                                    @(await L.T("ViewOrder"))
-
-                                </a>
-
-                            </td>
-
-                        </tr>
-                    }
-
-                </tbody>
-
-            </table>
-
+<section class="admin-orders-page">
+    <div class="admin-page-header">
+        <div>
+            <h2>@(await L.T("Orders"))</h2>
+            <p class="text-muted mb-0">@(await L.T("ManageOrders"))</p>
         </div>
-
+        <span class="admin-orders-count">
+            @Model.TotalCount @(await L.T("Orders"))
+        </span>
     </div>
 
-</div>
+    <div class="card admin-card admin-orders-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle admin-orders-table">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>@(await L.T("Email"))</th>
+                            <th>@(await L.T("Price"))</th>
+                            <th>@(await L.T("Status"))</th>
+                            <th>@(await L.T("Date"))</th>
+                            <th>@(await L.T("Actions"))</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Items.Any())
+                        {
+                            foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="fw-bold">#@item.Id</td>
+                                    <td class="admin-orders-email">@item.CustomerEmail</td>
+                                    <td class="fw-semibold">₹@item.TotalAmount.ToString("N2")</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @(await L.T(item.Status))
+                                        </span>
+                                    </td>
+                                    <td>@item.CreatedAtUtc.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-primary btn-sm">
+                                            @(await L.T("ViewOrder"))
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    @(await L.T("NoOrdersFound"))
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="orders-pagination" aria-label="@(await L.T("Orders"))">
+                    <a class="btn btn-outline-primary @(Model.HasPreviousPage ? "" : "disabled")"
+                       asp-action="Index"
+                       asp-route-page="@(Model.PageNumber - 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       aria-disabled="@(!Model.HasPreviousPage)">
+                        @(await L.T("Previous"))
+                    </a>
+
+                    <div class="orders-pagination-pages">
+                        @for (var i = startPage; i <= endPage; i++)
+                        {
+                            <a asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-pageSize="@Model.PageSize"
+                               class="btn @(i == Model.PageNumber ? "btn-primary" : "btn-outline-primary")"
+                               aria-current="@(i == Model.PageNumber ? "page" : null)">
+                                @i
+                            </a>
+                        }
+                    </div>
+
+                    <a class="btn btn-outline-primary @(Model.HasNextPage ? "" : "disabled")"
+                       asp-action="Index"
+                       asp-route-page="@(Model.PageNumber + 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       aria-disabled="@(!Model.HasNextPage)">
+                        @(await L.T("Next"))
+                    </a>
+                </nav>
+            }
+        </div>
+    </div>
+</section>

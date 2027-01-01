@@ -14,12 +14,11 @@ public class OrdersController : Controller
         _apiService = apiService;
     }
 
-    public async Task<IActionResult> Index()
+    [HttpGet]
+    public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        var orders =
-            await _apiService.GetOrdersAsync();
-
-        return View(orders);
+        var model = await _apiService.GetOrdersAsync(page, pageSize);
+        return View(model);
     }
 
     [HttpGet]

@@ -1,20 +1,16 @@
-﻿using ECommerce.Application.DTOs.Orders;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using ECommerce.Application.Common;
+using ECommerce.Application.DTOs.Orders;
 
-namespace ECommerce.Application.Interfaces
+namespace ECommerce.Application.Interfaces;
+
+public interface IOrderService
 {
-    public interface IOrderService
-    {
-        Task<List<OrderDto>> GetOrdersAsync(long userId);
+    Task<PagedResultDto<OrderDto>> GetOrdersAsync(
+        long userId,
+        int page = 1,
+        int pageSize = 10);
 
-        Task<OrderDto?> GetOrderByIdAsync(
-            long userId,
-            long orderId);
+    Task<OrderDto?> GetOrderByIdAsync(long userId, long orderId);
 
-        Task<OrderDetailDto?> GetOrderDetailsAsync(
-    long userId,
-    long orderId);
-    }
+    Task<OrderDetailDto?> GetOrderDetailsAsync(long userId, long orderId);
 }

@@ -9,6 +9,7 @@ using ECommerce.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenTelemetry;
 using Serilog;
 using System.Security.Claims;
 using System.Text;
@@ -21,6 +22,13 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.UseMicrosoftOpenTelemetry();
+}
+
 
 builder.Host.UseSerilog();
 

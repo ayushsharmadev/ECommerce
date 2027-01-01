@@ -84,10 +84,18 @@ public class ApiService
         await _httpClient.PostAsJsonAsync("api/cart/checkout", new { AddressId = addressId });
     }
 
-    public async Task<List<OrderViewModel>> GetOrdersAsync()
+    public async Task<PagedResult<OrderViewModel>> GetOrdersAsync(int page = 1, int pageSize = 10)
     {
-        
-        return await _httpClient.GetFromJsonAsync<List<OrderViewModel>>("api/orders") ?? [];
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        return await _httpClient.GetFromJsonAsync<PagedResult<OrderViewModel>>(
+            $"api/orders?page={page}&pageSize={pageSize}")
+            ?? new PagedResult<OrderViewModel>
+            {
+                PageNumber = page,
+                PageSize = pageSize
+            };
     }
 
     public async Task<OrderDetailsViewModel?> GetOrderByIdAsync(int id)
@@ -333,10 +341,18 @@ public class ApiService
         await _httpClient.PostAsJsonAsync("api/admin/categories", model);
     }
 
-    public async Task<List<AdminOrderViewModel>> GetAdminOrdersAsync()
+    public async Task<PagedResult<AdminOrderViewModel>> GetAdminOrdersAsync(int page = 1, int pageSize = 20)
     {
-        
-        return await _httpClient.GetFromJsonAsync<List<AdminOrderViewModel>>("api/admin/orders") ?? [];
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        return await _httpClient.GetFromJsonAsync<PagedResult<AdminOrderViewModel>>(
+            $"api/admin/orders?page={page}&pageSize={pageSize}")
+            ?? new PagedResult<AdminOrderViewModel>
+            {
+                PageNumber = page,
+                PageSize = pageSize
+            };
     }
 
     public async Task<List<AdminUserViewModel>> GetAdminUsersAsync()

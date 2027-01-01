@@ -136,9 +136,11 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("orders")]
-    public async Task<IActionResult> Orders()
+    public async Task<IActionResult> Orders(
+       [FromQuery] int page = 1,
+       [FromQuery] int pageSize = 20)
     {
-        return Ok(await _service.GetOrdersAsync());
+        return Ok(await _service.GetOrdersAsync(page, pageSize));
     }
 
     [HttpPut("orders/{id:long}/status")]

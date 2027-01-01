@@ -1,4 +1,5 @@
-﻿using ECommerce.Application.DTOs.Orders;
+﻿using ECommerce.Application.Common;
+using ECommerce.Application.DTOs.Orders;
 using ECommerce.Application.Interfaces;
 using ECommerce.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,18 +16,36 @@ public class OrderService : IOrderService
         _context = context;
     }
 
-    public async Task<List<OrderDto>> GetOrdersAsync(long userId)
+
+    public async Task<PagedResultDto<OrderDto>> GetOrdersAsync(
+      long userId,
+      int page = 1,
+      int pageSize = 10)
     {
-        return await _context.Orders.AsNoTracking()
-            .Where(x => x.UserId == userId)
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var query = _context.Orders
+            .AsNoTracking()
+            .Where(x => x.UserId == userId);
+
+        var totalCount = await query.CountAsync();
+
+        var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+        page = Math.Min(page, Math.Max(1, totalPages));
+
+        var items = await query
             .OrderByDescending(x => x.CreatedAtUtc)
             .ThenByDescending(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(x => new OrderDto
             {
                 Id = x.Id,
                 OrderDate = x.CreatedAtUtc,
                 TotalAmount = x.TotalAmount,
                 Status = x.Status,
+                StatusReason = x.StatusReason,
                 ProductName = x.OrderItems
                     .OrderBy(i => i.Id)
                     .Select(i => i.Product.Name)
@@ -40,6 +59,14 @@ public class OrderService : IOrderService
                 ItemCount = x.OrderItems.Count()
             })
             .ToListAsync();
+
+        return new PagedResultDto<OrderDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageNumber = page,
+            PageSize = pageSize
+        };
     }
 
     public async Task<OrderDto?> GetOrderByIdAsync(

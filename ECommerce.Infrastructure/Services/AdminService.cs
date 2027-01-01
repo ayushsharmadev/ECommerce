@@ -392,9 +392,25 @@ public class AdminService : IAdminService
         });
     }
 
-    public async Task<List<AdminOrderDto>> GetOrdersAsync()
+    public async Task<ECommerce.Application.DTOs.Admin.PagedResultDto<AdminOrderDto>> GetOrdersAsync(
+     int page = 1,
+     int pageSize = 20)
     {
-        return await _context.Orders
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _context.Orders.AsNoTracking();
+
+        var totalCount = await query.CountAsync();
+
+        var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+        page = Math.Min(page, Math.Max(1, totalPages));
+
+        var items = await query
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(x => new AdminOrderDto
             {
                 Id = x.Id,
@@ -403,8 +419,15 @@ public class AdminService : IAdminService
                 CreatedAtUtc = x.CreatedAtUtc,
                 Status = x.Status.ToString()
             })
-            .OrderByDescending(x => x.CreatedAtUtc)
             .ToListAsync();
+
+        return new ECommerce.Application.DTOs.Admin.PagedResultDto<AdminOrderDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        };
     }
 
     public async Task<List<AdminUserDto>> GetUsersAsync()
